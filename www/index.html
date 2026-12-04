@@ -57,7 +57,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.18</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.19</span></header>
 <main>
 
 <details class="card" id="setBox">
@@ -978,7 +978,7 @@ function castText(s){ const C=S.chars||[]; if(!C.length) return ""; const who=ne
   C.forEach(c=>{ if(c.name&&(s.prompt||"").includes(c.name)) who.add(c.name); }); const L=C.filter(c=>who.has(c.name)&&c.look); return L.length?"People in this shot — "+L.map(c=>`${c.name}: ${c.look}`).join("; ")+". Keep them looking exactly like this.":""; }
 const HOOK_BOOST="SCROLL-STOPPING OPENING SHOT, thumbnail-worthy: one bold striking focal subject filling the frame, dramatic close-up or epic scale reveal, intense emotion, strong rim light and deep shadows, high contrast, one vivid accent colour against a dark background, mysterious and powerful, uncluttered composition";
 function isHook(s){ if(!$("hookPics")||!$("hookPics").checked) return false; if(s&&s._hk) return true; const i=S.scenes.indexOf(s); return i>=0&&i<2; }
-function fullPrompt(s){ const c=castText(s); return (isHook(s)?HOOK_BOOST+". ":"")+(c?c+" ":"")+s.prompt; }
+function fullPrompt(s){ const c=castText(s); return (c?c+" ":"")+s.prompt; }
 function imgPromptText(s,max=2000){ return `${fullPrompt(s)}. ${$("realism").checked?REAL+". ":""}${$("imgStyle").value}. ${$("format").value==="9:16"?"vertical composition":"wide landscape composition"}, main subject in the center`.slice(0,max); }
 function imgWH(){ return $("format").value==="9:16"?[576,1024]:[1024,576]; }
 async function httpMultipart(url,headers,fields){
@@ -1258,7 +1258,7 @@ function picPlanText(){ const sc=S.scenes.filter(s=>!s.own&&!s.useVideo&&!s.clip
 async function planOnly(){ if($("vidEngine").value!=="none") return status("🖼️ Extra pictures are only for picture-style videos (AI video clips = None)."); if(!PE()){ setV("picsEvery","smart"); saveSettings(true); }
   await guard(async()=>{ if(S.scenes.some(s=>!s.voice)) await runStep("v","🎙️ Voices",3); await planBeats(S.scenes,true); }); drawScenes(); updateCost(); showPlan(); }
 function showPlan(){ const p=picPlanText(), c=estCost(); const box=$("planBox"); if(!box) return; box.innerHTML=`🧠 <b>Picture plan:</b> ${p.total} pictures in total (${p.main} main + ${p.extra} extra) · a new picture about every ${p.every} s · still to make ≈ ₹${c.inr}`; log(`🧠 Picture plan: ${p.total} pictures (${p.main} main + ${p.extra} extra), new picture every ~${p.every}s`); }
-async function makeBeat(s,b){ b._hk=S.scenes.indexOf(s)<2; b.who=s.who; b.st={}; b.narration=b.text; await makeImage(b); delete b.st; }
+async function makeBeat(s,b){ b.who=s.who; b.st={}; b.narration=b.text; await makeImage(b); delete b.st; }
 async function runBeatsFor(list){
   if(!PE()) return 0; if($("imgEngine").value==="chatgptapp"){ log("Extra pictures need an automatic picture engine (not ChatGPT app mode)."); return 0; }
   await planBeats(list); showPlan();
