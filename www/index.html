@@ -50,7 +50,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.19</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.20</span></header>
 <main>
 
 <details class="card" id="setBox">
@@ -80,18 +80,18 @@ details summary{cursor:pointer;font-weight:700}
 <select id="picTheme" onchange="setTheme(this.value,1)"></select>
 <p class="muted" id="themeDesc"></p>
 <label>Picture engine</label>
-<select id="imgEngine"><option value="cloudflare">Cloudflare FLUX — FREE (fast)</option><option value="horde">AI Horde — FREE realistic (slower, unlimited)</option><option value="openai">ChatGPT images API (≈ ₹3.5 each)</option><option value="chatgptapp">ChatGPT app — FREE (copy prompt &amp; import)</option><option value="gemini">Google Gemini (paid)</option></select>
+<select id="imgEngine"><option value="cloudflare">Cloudflare FLUX — FREE (fast)</option><option value="openai">ChatGPT images API (≈ ₹3.5 each)</option><option value="chatgptapp">ChatGPT app — FREE (copy prompt &amp; import)</option><option value="gemini">Google Gemini (paid)</option></select>
 <div id="oaImgBox"><label>Uses the OpenAI key from ✍️ Script writer (set engine there once or paste below)</label>
  <input id="oaKey2" type="password" placeholder="sk-... (same OpenAI key)" oninput="$('oaKey').value=this.value">
  <div class="row"><div><label>Quality</label><select id="oaImgQ"><option value="low">Low (≈ ₹0.5)</option><option value="medium" selected>Medium (≈ ₹3.5)</option><option value="high">High (≈ ₹15)</option></select></div><div><label>Model</label><input id="oaImgModel" value="gpt-image-2"></div></div></div>
 <div id="cfModelBox"><label>Cloudflare picture model (all free — share 10,000 credits/day)</label>
  <select id="cfImgModel"><option value="klein">FLUX.2 klein — realistic, ~100/day (recommended)</option><option value="flux2dev">FLUX.2 dev — most realistic, ~20/day</option><option value="lucid">Leonardo Lucid Origin — photo-real, ~5/day</option><option value="schnell">FLUX.1 schnell — fast, ~170/day</option></select>
  <p class="muted">If the daily limit runs out, it automatically falls back to the next model.</p></div>
-<div id="hordeBox"><label>AI Horde model</label>
+<div id="hordeBox" style="display:none!important"><label>AI Horde model</label>
  <select id="hordeModel"><option value="Juggernaut XL|RealVisXL|AlbedoBase XL (SDXL)">Realistic SDXL (Juggernaut / RealVis)</option><option value="Flux.1-Schnell fp8 (Compact)|AlbedoBase XL (SDXL)">FLUX schnell</option><option value="AlbedoBase XL (SDXL)|Juggernaut XL">AlbedoBase XL (all-round)</option></select>
  <label>AI Horde key (optional — free at aihorde.net/register, makes it faster)</label><input id="hordeKey" type="password" placeholder="leave empty to use anonymous">
  <p class="muted">Free volunteer GPUs. Each picture takes ~30 s – 3 min. No daily limit.</p></div>
-<div class="chk"><input type="checkbox" id="hordeAuto" checked><label for="hordeAuto">🔁 When Cloudflare's free limit runs out, continue with AI Horde automatically</label></div>
+<input type="checkbox" id="hordeAuto" style="display:none">
 <div class="chk"><input type="checkbox" id="realism" checked><label for="realism">📷 Extra photo-realism (adds camera &amp; lighting details to every picture)</label></div>
 <div id="cfBox">
  <label>Cloudflare Account ID — dash.cloudflare.com → Workers AI</label><input id="cfAcct" placeholder="32-character ID">
@@ -454,7 +454,7 @@ function refreshUI(){
   if(RES[ve].some(r=>r[0]===cur)) $("vidRes").value=cur;
   $("grokBox").style.display=ve==="grok"?"":"none";
   const te=$("txtEngine").value; $("claudeBox").style.display=te==="claude"?"":"none"; $("oaBox").style.display=te==="openai"?"":"none"; $("cfTxtBox").style.display=te==="cloudflare"?"":"none";
-  const ie=$("imgEngine").value; $("oaImgBox").style.display=ie==="openai"?"":"none"; $("cfModelBox").style.display=ie==="cloudflare"?"":"none"; $("hordeBox").style.display=ie==="horde"?"":"none"; $("oaKey2").value=$("oaKey").value;
+  const ie=$("imgEngine").value; $("oaImgBox").style.display=ie==="openai"?"":"none"; $("cfModelBox").style.display=ie==="cloudflare"?"":"none";  $("oaKey2").value=$("oaKey").value;
   $("cfBox").style.display=($("imgEngine").value==="cloudflare"||$("txtEngine").value==="cloudflare")?"":"none";
   $("klingBox").style.display=ve==="kling"?"":"none";
   $("vidRule").disabled=ve==="none";
@@ -475,6 +475,7 @@ try{ if(!localStorage.getItem("hdm2_smartMig")){ localStorage.setItem("hdm2_smar
   refreshUI();
   cbUI();
   SET_IDS.forEach(id=>{ const v=load("hdm2_"+id); if(v!==null) setV(id,v); if(id==="vidEngine") refreshUI(); if(id==="cbEngine") cbUI(); });
+  if($("imgEngine").value==="horde"){ [...$("imgEngine").options].filter(o=>o.value==="horde").forEach(o=>o.remove()); $("imgEngine").value="cloudflare"; store("hdm2_imgEngine","cloudflare"); }
   setTimeout(()=>{ const J=cloudJob(); if(J) cloudShow(`Job <b>${J.id}</b> (${J.n} clips) is on the bot — tap ⬇️ Get clips.`); },0);
   refreshUI();
   ["vidEngine","voiceEngine","imgEngine","txtEngine"].forEach(id=>$(id).addEventListener("change",refreshUI));
@@ -1001,8 +1002,7 @@ async function makeImageCF(s){
       await setImage(s,await cropTo(blob,$("format").value)); if(s.clip){ s.clip=null; DB.del("c_"+s.id); } return; }
     catch(e){ last=e; log(e.message.slice(0,140)); if(e.limit){ (window._cfDone=window._cfDone||{})[k]=new Date().toDateString(); continue; } if(k===order[order.length-1]) break; }
   }
-  if(last&&last.limit&&$("hordeAuto").checked){ if(!window._hordeNote){ window._hordeNote=1; log("☁️ Cloudflare free pictures used up for today → switching to 🆓 AI Horde automatically (slower, unlimited)."); } return makeImageHorde(s); }
-  throw new Error(last.message+(last.limit?" — free daily limit used up (resets 5:30 AM IST). Try 🆓 AI Horde.":""));
+  throw new Error(last.message+(last.limit?" — free daily limit used up (resets 5:30 AM IST). Use a second free Cloudflare account in Settings, or the ChatGPT app mode.":""));
 }
 /* AI Horde: free community GPUs, realistic SDXL models */
 async function makeImageHorde(s){
@@ -1048,7 +1048,6 @@ function picHint(){ const n=S.scenes.filter(s=>!s.img).length; status(n?`🖼️
 async function makeImage(s){
   const ie=$("imgEngine").value;
   if(ie==="cloudflare") return makeImageCF(s);
-  if(ie==="horde") return makeImageHorde(s);
   if(ie==="openai") return makeImageOA(s);
   if(ie==="chatgptapp") throw new Error("ChatGPT app mode: tap 📋 Copy picture prompt, make it in ChatGPT, then 📥 Import picture.");
   const j=await geminiAuto("image",$("mImg").value,{contents:[{parts:[{text:`Generate an image: ${fullPrompt(s)}. ${$("realism").checked?REAL+". ":""}${$("imgStyle").value}`}]}],generationConfig:{responseModalities:["IMAGE"],imageConfig:{aspectRatio:$("format").value}}});
@@ -1283,10 +1282,9 @@ function setSel(id,v,why){ if($(id).value!==v){ setV(id,v); log(`⚡ ${why}`); }
 function autoEngines(){
   const has=id=>!!$(id).value.trim(), cf=has("cfAcct")&&has("cfToken");
   if($("txtEngine").value==="paste"){ const e=has("oaKey")?"openai":has("claudeKey")?"claude":cf?"cloudflare":has("key")?"gemini":null; if(!e) throw new Error("Full auto needs one AI key for the script (ChatGPT, Claude, Cloudflare or Gemini) in Settings."); setSel("txtEngine",e,`Script: ${e} (automatic instead of copy-paste)`); }
-  if($("imgEngine").value==="chatgptapp"){ setSel("imgEngine",cf?"cloudflare":has("oaKey")?"openai":"horde","Pictures: automatic engine instead of ChatGPT app"); }
-  if($("imgEngine").value==="cloudflare"&&!cf) setSel("imgEngine",has("oaKey")?"openai":"horde","Pictures: no Cloudflare keys → "+(has("oaKey")?"ChatGPT":"AI Horde"));
-  if($("imgEngine").value==="openai"&&!has("oaKey")) setSel("imgEngine",cf?"cloudflare":"horde","Pictures: no OpenAI key → free engine");
-  $("hordeAuto").checked=true;
+  if($("imgEngine").value==="chatgptapp"){ if(cf||has("oaKey")) setSel("imgEngine",cf?"cloudflare":"openai","Pictures: automatic engine instead of ChatGPT app"); }
+  if($("imgEngine").value==="cloudflare"&&!cf&&has("oaKey")) setSel("imgEngine","openai","Pictures: no Cloudflare keys → ChatGPT");
+  if($("imgEngine").value==="openai"&&!has("oaKey")&&cf) setSel("imgEngine","cloudflare","Pictures: no OpenAI key → free engine");
   const ve=$("vidEngine").value;
   if(ve==="omni"&&!has("key")) setSel("vidEngine","none","Clips: no Gemini key → pictures with motion");
   if(ve==="grok"&&!has("xaiKey")) setSel("vidEngine","none","Clips: no xAI key → pictures with motion");
@@ -1327,10 +1325,9 @@ async function autoRun(){
       if(f&&AUTO&&$("voiceEngine").value==="eleven"&&$("key").value.trim()){ log("⚡ Some ElevenLabs voices failed → trying Gemini voice for those"); setV("voiceEngine","gemini"); try{ f=await runStep("v","🎙️ Voices (backup)",3); } finally{ setV("voiceEngine","eleven"); } }
       if(S.scenes.some(s=>!s.voice)){ status(`⚠️ ${S.scenes.filter(s=>!s.voice).length} voice(s) failed — check the voice key, then tap 🚀 again (finished parts are kept).`); return; }
       if(($("genre").value==="cartoon"||(S.chars||[]).length)&&$("imgEngine").value==="openai"&&(S.chars||[]).some(c=>!c.sheet)) await makeSheets(false);
-      // pictures (fallback: AI Horde, then reuse neighbour picture)
+      // pictures (fallback: reuse neighbour picture)
       if($("imgEngine").value==="chatgptapp"){ if(S.scenes.some(s=>!s.img&&!s.own)){ picHint(); return; } }
       else { f=await runStep("i","🖼️ Pictures",2);
-        if(f&&AUTO&&$("imgEngine").value!=="horde"){ log("⚡ Some pictures failed → trying AI Horde"); const old=$("imgEngine").value; setV("imgEngine","horde"); try{ await runStep("i","🖼️ Pictures (backup)",3); } finally{ setV("imgEngine",old); } }
         if(AUTO) for(let i=0;i<S.scenes.length;i++){ const s=S.scenes[i]; if(!s.img&&!s.own){ const nb=S.scenes.slice(0,i).reverse().find(x=>x.img)||S.scenes.slice(i+1).find(x=>x.img); if(nb){ await setImage(s,nb.img.blob); s.st.i="ok"; s.err=""; log(`⚡ Scene ${i+1}: reused a nearby picture`); } } }
         if(S.scenes.some(s=>!s.img&&!s.own)){ status("⚠️ Some pictures failed — tap 🖼️ Pictures to retry."); return; }
         if(PE()){ const bf=await runBeatsFor(S.scenes); if(bf) log(`⚡ ${bf} extra picture(s) failed — those moments keep the main picture.`); } }
