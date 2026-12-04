@@ -44,3 +44,9 @@ Step 1 now has a **Channel style** gallery — one tap sets the picture theme, c
 Dark minimal (LEMMiNO-style) · Tech blue (ColdFusion) · Paper collage (Vox / Johnny Harris) · War map atlas (Epic History / Kings and Generals) · Doodle sketch (History Matters) · Cartoon cutout (OverSimplified) · Eerie CGI mystery (Bedtime Stories) · Red-black mystery (Zem TV) · Divine mythology (Project Shivoham) · Indian miniature · Retro Bollywood poster · Cosmic flat science (Kurzgesagt-inspired) · Noir crime file · Dark infographic (Dhruv Rathee-style) · VHS found footage · Real-life story (SR PAY).
 Only the *look* is borrowed — channel names never go into picture prompts, and your story, words and pictures stay original.
 Also new: 7 colour looks (cold blue, crimson, sepia, retro 70s, VHS, divine gold, pastel) and a **🧻 Texture overlay** (paper, halftone, VHS scanlines, film dust, dreamy glow).
+
+## 🔥 High-impact intros (new in v6.17)
+- 6 new title animations with bundled premium fonts (Anton, Bebas Neue, Cinzel, Bungee, Archivo Black — work offline): **Thumbnail slam**, **Epic trailer gold**, **Picture inside giant letters**, **Split slash**, **3D pop + sun rays**, **Kinetic word stack**. The longest word becomes the highlighted "hero" word.
+- Text packs and channel styles now pick these automatically (Title animation = Auto).
+- **🔥 Scroll-stopping intro pictures** — the first 2 scenes get thumbnail-level prompts (bold close-up subject, rim light, high contrast).
+- **💥 Opening hit** — white flash + punch-in zoom on the first frame.
