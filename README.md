@@ -39,13 +39,10 @@ Let GitHub make the AI clips while your phone is locked. The bot lives in a sepa
 Then in the app: ⚙️ Settings → ☁️ Cloud video bot → GitHub token + repo → tap **☁️ Send to cloud bot**, later **⬇️ Get clips**.
 **🆓 v5.4:** pick "My own model — Kaggle free GPU" as the bot engine to make clips at ₹0 with open-source LTX-Video or Wan 2.2.
 
-## 📺 Channel styles (new in v6.16)
-Step 3 → **Quick preset** now has **📺 Famous channel styles** — one pick sets the picture theme, colour look, text pack, transitions, camera motion, subtitles and effects together. 16 looks inspired by famous picture-only channels:
-Dark minimal (LEMMiNO-style) · Tech blue (ColdFusion) · Paper collage (Vox / Johnny Harris) · War map atlas (Epic History / Kings and Generals) · Doodle sketch (History Matters) · Cartoon cutout (OverSimplified) · Eerie CGI mystery (Bedtime Stories) · Red-black mystery (Zem TV) · Divine mythology (Project Shivoham) · Indian miniature · Retro Bollywood poster · Cosmic flat science (Kurzgesagt-inspired) · Noir crime file · Dark infographic (Dhruv Rathee-style) · VHS found footage · Real-life story (SR PAY).
-Only the *look* is borrowed — channel names never go into picture prompts, and your story, words and pictures stay original.
-New picture themes are in the 🎨 Picture theme list, and 7 new colour looks are in 🎨 Look / filter. Each channel style also adds its own texture (paper, halftone, VHS lines, dust or glow).
 
-## 🔥 High-impact intros (new in v6.17)
-- 6 new title animations with bundled premium fonts (Anton, Bebas Neue, Cinzel, Bungee, Archivo Black — work offline): **Thumbnail slam**, **Epic trailer gold**, **Picture inside giant letters**, **Split slash**, **3D pop + sun rays**, **Kinetic word stack**. The longest word becomes the highlighted "hero" word.
-- Text packs and channel styles now pick these automatically (Title animation = Auto).
-- The first 2 pictures automatically get thumbnail-level prompts, and the video opens with a white flash + punch-in (no extra settings).
+## ➕ More visual options (v6.19)
+Same app as v6.15 — only extra choices were added to the menus you already have:
+- **🎨 Picture theme:** 15 more (dark minimal, tech blue, paper collage, old map, doodle, cartoon cutout, eerie CGI, red-black mystery, divine mythology, Indian miniature, retro Bollywood poster, cosmic science, noir, dark infographic, VHS).
+- **🎨 Look / filter:** 7 more colours.
+- **🎬 Title animation:** 6 more high-impact intros with bundled fonts (thumbnail slam, epic trailer gold, picture inside letters, split slash, 3D pop, kinetic stack).
+- **Quick preset:** "📺 Famous channel styles" at the bottom (LEMMiNO, ColdFusion, Vox, Epic History, OverSimplified, Zem TV, Project Shivoham, Kurzgesagt, Dhruv Rathee-style and more).
