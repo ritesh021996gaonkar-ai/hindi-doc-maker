@@ -57,7 +57,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.17</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.18</span></header>
 <main>
 
 <details class="card" id="setBox">
@@ -224,9 +224,7 @@ details summary{cursor:pointer;font-weight:700}
  <div><label>Length (min)</label><input id="mins" type="number" value="3" min="1" max="40"></div>
  <div><label>Format</label><select id="format"><option value="16:9">16:9 long video</option><option value="9:16">9:16 Short</option></select></div>
 </div>
-<label>📺 Channel style — one tap sets pictures, colours, text, transitions &amp; effects</label>
-<input type="hidden" id="chanStyle"><div id="chanGrid" class="cgrid"></div>
-<p class="muted" id="chanInfo">Looks inspired by famous picture-only YouTube channels. Your pictures, words and story stay 100% original.</p>
+<input type="hidden" id="chanStyle">
 <div class="row">
  <div><label>Video type</label><select id="genre"><option value="cartoon">🎨 Cartoon horror (dialogue, like animated stories)</option><option value="crime">🕵️ Mystery &amp; true crime (SR PAY style)</option><option value="horror">👻 Horror story</option><option value="doc">📜 Documentary</option></select></div>
  <div><label>Pacing</label><select id="pacing"><option value="fast">Fast — new picture every ~4 s</option><option value="normal">Normal — ~9 s per picture</option></select></div>
@@ -298,7 +296,7 @@ details summary{cursor:pointer;font-weight:700}
  <div><label>🎥 Camera motion</label><select id="camMode"><option value="auto">🎯 Match the voiceover (auto)</option><option value="mixed">Mixed variety</option><option value="push_in">Slow push in</option><option value="push_fast">Fast push in</option><option value="pull_out">Pull out</option><option value="pan_left">Pan left</option><option value="pan_right">Pan right</option><option value="pan_fast">Fast pan</option><option value="tilt_up">Tilt up</option><option value="tilt_down">Tilt down</option><option value="orbit">Orbit</option><option value="drift">Floating drift</option><option value="handheld">Handheld</option></select></div>
  <div><label>Motion strength</label><select id="camStr"><option value="subtle">Subtle</option><option value="normal" selected>Normal</option><option value="strong">Strong</option></select></div>
 </div>
-<label>🧻 Texture overlay</label><select id="texture"><option value="none">None</option><option value="paper">Paper (collage, doodle, maps)</option><option value="halftone">Halftone print dots (posters, comics)</option><option value="scanlines">VHS / TV scanlines</option><option value="dust">Old film dust &amp; scratches</option><option value="glow">Soft dreamy glow</option></select>
+<select id="texture" style="display:none"><option value="none">None</option><option value="paper">Paper (collage, doodle, maps)</option><option value="halftone">Halftone print dots (posters, comics)</option><option value="scanlines">VHS / TV scanlines</option><option value="dust">Old film dust &amp; scratches</option><option value="glow">Soft dreamy glow</option></select>
 <div class="chk"><input type="checkbox" id="voiceSync" checked><label for="voiceSync">🎯 Visuals follow the voice — mood effects (shock flash, tense darkness, sad colours, mystery fog)</label></div>
 <div class="chk"><input type="checkbox" id="voicePulse"><label for="voicePulse">💓 Picture pulses (zooms) with voice loudness</label></div>
 <label>⚡ Change the shot every (fast cuts — new close-up / angle of the picture)</label><select id="cutEvery"><option value="0">Off (only on new sentences)</option><option value="1" selected>1 second</option><option value="1.5">1.5 seconds</option><option value="2">2 seconds</option><option value="3">3 seconds</option></select>
@@ -314,8 +312,7 @@ details summary{cursor:pointer;font-weight:700}
  <div><label>🎬 Title animation</label><select id="titleStyle"><option value="auto">🎯 Auto (match text pack)</option></select></div>
  <div><label>Title appears</label><select id="titlePos"><option value="after">After the hook (better retention)</option><option value="start">At the very start</option></select></div>
 </div>
-<div class="chk"><input type="checkbox" id="hookPics" checked><label for="hookPics">🔥 Scroll-stopping intro pictures (first 2 scenes: bold close-ups, strong light, thumbnail-level)</label></div>
-<div class="chk"><input type="checkbox" id="introHit" checked><label for="introHit">💥 Opening hit — white flash + punch-in on the very first frame</label></div>
+<input type="checkbox" id="hookPics" checked style="display:none"><input type="checkbox" id="introHit" checked style="display:none">
 <label>📍 On-screen text style</label><select id="factStyle"><option value="auto">🎯 Auto (match text pack)</option></select>
 <div class="chk"><input type="checkbox" id="titleCard" checked><label for="titleCard">🎬 Animated title</label></div>
 <div class="chk"><input type="checkbox" id="onscreen" checked><label for="onscreen">📍 On-screen facts, dates &amp; places</label></div>
@@ -454,7 +451,7 @@ function textPack(){ const sel=($("textPack")&&$("textPack").value)||"auto"; let
   if(sel==="auto"&&$("genre").value==="crime"&&$("picTheme").value==="photo") base=TEXTPACKS.crime;
   const P={...base}; const ts=$("titleStyle").value, fs2=$("factStyle").value; if(ts&&ts!=="auto") P.title=ts; if(fs2&&fs2!=="auto") P.fact=fs2; return P; }
 /* ---------- settings ---------- */
-const SET_IDS=["picsEvery","cutEvery","textPack","picTheme","fullAuto","budget","autoTopic","hordeAuto","cfImgModel","hordeModel","hordeKey","realism","oaImgQ","oaImgModel","ytKey","niche","claudeKey","claudeModel","oaKey","oaModel","txtEngine","cfTxtModel","imgEngine","cfAcct","cfToken","key","voiceEngine","elKey","elVoice","elModel","voice","vidEngine","vidRes","vidRule","xaiKey","klAk","klSk","klModel","klMode","klBase","ghToken","ghRepo","cbEngine","cbRes","cbMax","mText","mImg","mTts","mOmni","imgStyle","ttsStyle","par","vlang","format","mins","tone","lang","genre","pacing","metaLang","pronDict","elSpeed","elStyle","titleCard","bgmVol","look","channel","onscreen","bars","grain","leaks","sfx","endScreen","trans","subStyle","subPos","titleStyle","titlePos","factStyle","kwHL","punch","shake","progress","ambience","texture","camMode","camStr","chanStyle","hookPics","introHit"];
+const SET_IDS=["picsEvery","cutEvery","textPack","picTheme","fullAuto","budget","autoTopic","hordeAuto","cfImgModel","hordeModel","hordeKey","realism","oaImgQ","oaImgModel","ytKey","niche","claudeKey","claudeModel","oaKey","oaModel","txtEngine","cfTxtModel","imgEngine","cfAcct","cfToken","key","voiceEngine","elKey","elVoice","elModel","voice","vidEngine","vidRes","vidRule","xaiKey","klAk","klSk","klModel","klMode","klBase","ghToken","ghRepo","cbEngine","cbRes","cbMax","mText","mImg","mTts","mOmni","imgStyle","ttsStyle","par","vlang","format","mins","tone","lang","genre","pacing","metaLang","pronDict","elSpeed","elStyle","titleCard","bgmVol","look","channel","onscreen","bars","grain","leaks","sfx","endScreen","trans","subStyle","subPos","titleStyle","titlePos","factStyle","kwHL","punch","shake","progress","ambience","texture","camMode","camStr","chanStyle"];
 function store(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
 function load(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
 function getV(id){ const e=$(id); return e.type==="checkbox"?(e.checked?"1":"0"):e.value; }
@@ -2208,7 +2205,7 @@ function pickChan(k){ const c=CHAN[k]; if(!c) return; if($("chanStyle")) $("chan
   applyPreset("ch_"+k); drawChan();
   if($("chanInfo")) $("chanInfo").innerHTML=`✅ <b>${esc(c.n)}</b> — ${esc(THEMES[$("picTheme").value].l)} pictures · ${esc($("look").selectedOptions[0].text)} colours · ${esc(TEXTPACKS[$("picTheme").value]?TEXTPACKS[$("picTheme").value].n:"auto")} text. Fine-tune anything in step 3.`;
   if(S.scenes.some(s=>s.img)) status(`📺 ${c.n} style set. New pictures use it — tap "🔄 Remake all pictures" to restyle the ones already made.`); }
-setTimeout(()=>{ const ps=$("preset"); if(ps){ const og=document.createElement("optgroup"); og.label="📺 Channel styles"; Object.entries(CHAN).forEach(([k,c])=>og.appendChild(new Option(c.n+" ("+c.r+")","ch_"+k))); ps.appendChild(og);
+setTimeout(()=>{ const ps=$("preset"); if(ps){ const og=document.createElement("optgroup"); og.label="📺 Famous channel styles"; Object.entries(CHAN).forEach(([k,c])=>og.appendChild(new Option(c.n+" ("+c.r+")","ch_"+k))); ps.appendChild(og);
   ps.addEventListener("change",()=>{ const v=ps.value; if(v.startsWith("ch_")){ store("hdm2_chanStyle",v.slice(3)); drawChan(); } }); } drawChan(); },0);
 function applyPreset(k){ const p=PRESETS[k]; if(!p) return; Object.entries(p).forEach(([id,v])=>setV(id,typeof v==="number"?String(v):v)); if(p.picTheme&&!p.imgStyle) setTheme(p.picTheme); else if(p.picTheme){ ["picTheme2"].forEach(id=>$(id).value=p.picTheme); } refreshUI(); if(S.scenes.length){ applyRule(); saveProj(); drawScenes(); } saveSettings(true); log("Style preset applied: "+$("preset").selectedOptions[0].text); }
 function copyDesc(){ const t=S.title+"\n\n"+S.description+(window._chapters?"\n\n⏱️ Chapters\n"+window._chapters:""); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("Copied"),()=>prompt("Copy:",t)); }
