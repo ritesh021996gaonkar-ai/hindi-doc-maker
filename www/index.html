@@ -47,17 +47,10 @@ details summary{cursor:pointer;font-weight:700}
 .cost b{color:var(--acc)}
 .err{color:var(--bad);font-size:12px;margin-top:4px;word-break:break-word}
 #status{font-weight:700;margin-top:8px}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
-.cs{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0c0e12;cursor:pointer;position:relative}
-.cs .sw{height:62px;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 8px;color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6)}
-.cs .sw b{font-size:20px;line-height:1}.cs .sw span{font-size:12px;font-weight:700}
-.cs .ds{padding:6px 8px;font-size:11px;color:var(--muted);line-height:1.35}
-.cs.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.cs.on:after{content:"✓";position:absolute;top:4px;right:6px;background:var(--acc);color:#111;border-radius:50%;width:20px;height:20px;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.18</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.19</span></header>
 <main>
 
 <details class="card" id="setBox">
@@ -224,7 +217,6 @@ details summary{cursor:pointer;font-weight:700}
  <div><label>Length (min)</label><input id="mins" type="number" value="3" min="1" max="40"></div>
  <div><label>Format</label><select id="format"><option value="16:9">16:9 long video</option><option value="9:16">9:16 Short</option></select></div>
 </div>
-<input type="hidden" id="chanStyle">
 <div class="row">
  <div><label>Video type</label><select id="genre"><option value="cartoon">🎨 Cartoon horror (dialogue, like animated stories)</option><option value="crime">🕵️ Mystery &amp; true crime (SR PAY style)</option><option value="horror">👻 Horror story</option><option value="doc">📜 Documentary</option></select></div>
  <div><label>Pacing</label><select id="pacing"><option value="fast">Fast — new picture every ~4 s</option><option value="normal">Normal — ~9 s per picture</option></select></div>
@@ -296,7 +288,6 @@ details summary{cursor:pointer;font-weight:700}
  <div><label>🎥 Camera motion</label><select id="camMode"><option value="auto">🎯 Match the voiceover (auto)</option><option value="mixed">Mixed variety</option><option value="push_in">Slow push in</option><option value="push_fast">Fast push in</option><option value="pull_out">Pull out</option><option value="pan_left">Pan left</option><option value="pan_right">Pan right</option><option value="pan_fast">Fast pan</option><option value="tilt_up">Tilt up</option><option value="tilt_down">Tilt down</option><option value="orbit">Orbit</option><option value="drift">Floating drift</option><option value="handheld">Handheld</option></select></div>
  <div><label>Motion strength</label><select id="camStr"><option value="subtle">Subtle</option><option value="normal" selected>Normal</option><option value="strong">Strong</option></select></div>
 </div>
-<select id="texture" style="display:none"><option value="none">None</option><option value="paper">Paper (collage, doodle, maps)</option><option value="halftone">Halftone print dots (posters, comics)</option><option value="scanlines">VHS / TV scanlines</option><option value="dust">Old film dust &amp; scratches</option><option value="glow">Soft dreamy glow</option></select>
 <div class="chk"><input type="checkbox" id="voiceSync" checked><label for="voiceSync">🎯 Visuals follow the voice — mood effects (shock flash, tense darkness, sad colours, mystery fog)</label></div>
 <div class="chk"><input type="checkbox" id="voicePulse"><label for="voicePulse">💓 Picture pulses (zooms) with voice loudness</label></div>
 <label>⚡ Change the shot every (fast cuts — new close-up / angle of the picture)</label><select id="cutEvery"><option value="0">Off (only on new sentences)</option><option value="1" selected>1 second</option><option value="1.5">1.5 seconds</option><option value="2">2 seconds</option><option value="3">3 seconds</option></select>
@@ -312,7 +303,6 @@ details summary{cursor:pointer;font-weight:700}
  <div><label>🎬 Title animation</label><select id="titleStyle"><option value="auto">🎯 Auto (match text pack)</option></select></div>
  <div><label>Title appears</label><select id="titlePos"><option value="after">After the hook (better retention)</option><option value="start">At the very start</option></select></div>
 </div>
-<input type="checkbox" id="hookPics" checked style="display:none"><input type="checkbox" id="introHit" checked style="display:none">
 <label>📍 On-screen text style</label><select id="factStyle"><option value="auto">🎯 Auto (match text pack)</option></select>
 <div class="chk"><input type="checkbox" id="titleCard" checked><label for="titleCard">🎬 Animated title</label></div>
 <div class="chk"><input type="checkbox" id="onscreen" checked><label for="onscreen">📍 On-screen facts, dates &amp; places</label></div>
@@ -396,7 +386,7 @@ function packDesc(){ const P=textPack(); if($("packInfo")) $("packInfo").textCon
 function themeArt(){ const t=THEMES[$("picTheme").value]; return t&&t.art!==-1?!!t.art:/cartoon|2D|animation|illustration|anime|clay|painting|comic|vector/i.test($("imgStyle").value); }
 function themeOpts(){ return Object.entries(THEMES).map(([k,t])=>`<option value="${k}">${t.l}</option>`).join(""); }
 function setTheme(k,from){ const t=THEMES[k]; if(!t) return; ["picTheme","picTheme2"].forEach(id=>{ if($(id)) $(id).value=k; });
-  if(t.s){ $("imgStyle").value=t.s; $("realism").checked=!t.art&&!["vintage","noir","vhs"].includes(k); }
+  if(t.s){ $("imgStyle").value=t.s; $("realism").checked=!t.art&&k!=="vintage"; }
   ["themeDesc","themeDesc2"].forEach(id=>{ if($(id)) $(id).textContent=t.d; }); setTimeout(packDesc,0);
   saveSettings(true);
   if(from&&S.scenes.some(s=>s.img)) status(`🎨 Theme: ${t.l}. New pictures use it — tap "🔄 Remake all pictures" in step 2 to change existing ones.`); }
@@ -416,19 +406,19 @@ function langUI(){ const hi=vl()==="hi"; if($("lang")) $("lang").disabled=!hi&&v
 const DF={anton:'"Anton","Teko","Hind","Noto Sans Devanagari",sans-serif',bebas:'"Bebas Neue","Teko","Hind","Noto Sans Devanagari",sans-serif',cinzel:'"Cinzel","Rozha One","Noto Serif Devanagari",serif',bungee:'"Bungee","Baloo 2","Noto Sans Devanagari",sans-serif',archivo:'"Archivo Black","Poppins","Noto Sans Devanagari",sans-serif'};
 const F={rozha:'"Rozha One","Noto Serif Devanagari",serif',hind:'"Hind","Noto Sans Devanagari",sans-serif',baloo:'"Baloo 2","Hind","Noto Sans Devanagari",sans-serif',teko:'"Teko","Hind",sans-serif',yatra:'"Yatra One","Eczar",serif',kalam:'"Kalam","Hind",cursive',eczar:'"Eczar","Rozha One",serif',pop:'"Poppins","Hind",sans-serif',martel:'"Martel","Eczar",serif'};
 const TEXTPACKS={
- cinematic:{n:"🎬 Cinematic gold",tf:F.eczar,tw:700,uf:F.hind,title:"trailer",fact:"bar",acc:"#f6c66a",hl:"#ffd166"},
- photo:{n:"📷 Real story (clean)",tf:F.pop,tw:800,uf:F.pop,title:"impact",fact:"tag",acc:"#ffb03d",hl:"#ffd400"},
+ cinematic:{n:"🎬 Cinematic gold",tf:F.eczar,tw:700,uf:F.hind,title:"zoomblur",fact:"bar",acc:"#f6c66a",hl:"#ffd166"},
+ photo:{n:"📷 Real story (clean)",tf:F.pop,tw:800,uf:F.pop,title:"cinema",fact:"tag",acc:"#ffb03d",hl:"#ffd400"},
  cartoon2d:{n:"🎨 Cartoon bold",tf:F.baloo,tw:800,uf:F.baloo,title:"bounce",fact:"cartoon",acc:"#ffd400",hl:"#ffe14d"},
- anim3d:{n:"🧸 3D movie fun",tf:F.baloo,tw:800,uf:F.baloo,title:"extrude",fact:"cartoon",acc:"#4fc3f7",hl:"#ffe14d"},
+ anim3d:{n:"🧸 3D movie fun",tf:F.baloo,tw:800,uf:F.baloo,title:"bounce",fact:"cartoon",acc:"#4fc3f7",hl:"#ffe14d"},
  anime:{n:"🌸 Anime neon",tf:F.teko,tw:700,uf:F.hind,title:"split",fact:"neon",acc:"#ff4fa3",hl:"#7df9ff"},
  comic:{n:"💥 Comic burst",tf:F.baloo,tw:800,uf:F.baloo,title:"comic",fact:"comic",acc:"#ffeb3b",hl:"#ff5252"},
  horror:{n:"👻 Horror blood",tf:F.yatra,tw:400,uf:F.hind,title:"burn",fact:"typewriter",acc:"#d32f2f",hl:"#ff5252"},
- painting:{n:"🖼️ Royal history",tf:F.rozha,tw:400,uf:F.martel,title:"trailer",fact:"scroll",acc:"#e0b25c",hl:"#ffd166"},
+ painting:{n:"🖼️ Royal history",tf:F.rozha,tw:400,uf:F.martel,title:"gold",fact:"scroll",acc:"#e0b25c",hl:"#ffd166"},
  watercolor:{n:"💧 Handwritten storybook",tf:F.kalam,tw:700,uf:F.kalam,title:"handwrite",fact:"handwritten",acc:"#5c6bc0",hl:"#ffb74d"},
  vintage:{n:"📼 Vintage typewriter",tf:F.martel,tw:800,uf:F.martel,title:"type",fact:"stamp",acc:"#c58a4a",hl:"#ffcc80"},
  clay:{n:"🧱 Clay playful",tf:F.baloo,tw:800,uf:F.baloo,title:"bounce",fact:"cartoon",acc:"#ff8a3d",hl:"#ffe14d"},
- flat:{n:"📊 Clean explainer",tf:F.pop,tw:800,uf:F.pop,title:"kinetic",fact:"minimal",acc:"#00c2a8",hl:"#00e5c3"},
- crime:{n:"🕵️ Crime case file",tf:F.teko,tw:700,uf:F.hind,title:"impact",fact:"stamp",acc:"#e53935",hl:"#ffd400"},
+ flat:{n:"📊 Clean explainer",tf:F.pop,tw:800,uf:F.pop,title:"minimal",fact:"minimal",acc:"#00c2a8",hl:"#00e5c3"},
+ crime:{n:"🕵️ Crime case file",tf:F.teko,tw:700,uf:F.hind,title:"stamp",fact:"stamp",acc:"#e53935",hl:"#ffd400"},
  news:{n:"📰 Breaking news",tf:F.pop,tw:800,uf:F.pop,title:"news",fact:"news",acc:"#e53935",hl:"#ffd400"},
  darkmin:{n:"🌑 Quiet minimal",tf:F.pop,tw:600,uf:F.hind,title:"mask",fact:"minimal",acc:"#e8e8e8",hl:"#ffffff"},
  techblue:{n:"💠 Tech cyan",tf:F.teko,tw:700,uf:F.pop,title:"slash",fact:"neon",acc:"#22d3ee",hl:"#67e8f9"},
@@ -451,7 +441,7 @@ function textPack(){ const sel=($("textPack")&&$("textPack").value)||"auto"; let
   if(sel==="auto"&&$("genre").value==="crime"&&$("picTheme").value==="photo") base=TEXTPACKS.crime;
   const P={...base}; const ts=$("titleStyle").value, fs2=$("factStyle").value; if(ts&&ts!=="auto") P.title=ts; if(fs2&&fs2!=="auto") P.fact=fs2; return P; }
 /* ---------- settings ---------- */
-const SET_IDS=["picsEvery","cutEvery","textPack","picTheme","fullAuto","budget","autoTopic","hordeAuto","cfImgModel","hordeModel","hordeKey","realism","oaImgQ","oaImgModel","ytKey","niche","claudeKey","claudeModel","oaKey","oaModel","txtEngine","cfTxtModel","imgEngine","cfAcct","cfToken","key","voiceEngine","elKey","elVoice","elModel","voice","vidEngine","vidRes","vidRule","xaiKey","klAk","klSk","klModel","klMode","klBase","ghToken","ghRepo","cbEngine","cbRes","cbMax","mText","mImg","mTts","mOmni","imgStyle","ttsStyle","par","vlang","format","mins","tone","lang","genre","pacing","metaLang","pronDict","elSpeed","elStyle","titleCard","bgmVol","look","channel","onscreen","bars","grain","leaks","sfx","endScreen","trans","subStyle","subPos","titleStyle","titlePos","factStyle","kwHL","punch","shake","progress","ambience","texture","camMode","camStr","chanStyle"];
+const SET_IDS=["picsEvery","cutEvery","textPack","picTheme","fullAuto","budget","autoTopic","hordeAuto","cfImgModel","hordeModel","hordeKey","realism","oaImgQ","oaImgModel","ytKey","niche","claudeKey","claudeModel","oaKey","oaModel","txtEngine","cfTxtModel","imgEngine","cfAcct","cfToken","key","voiceEngine","elKey","elVoice","elModel","voice","vidEngine","vidRes","vidRule","xaiKey","klAk","klSk","klModel","klMode","klBase","ghToken","ghRepo","cbEngine","cbRes","cbMax","mText","mImg","mTts","mOmni","imgStyle","ttsStyle","par","vlang","format","mins","tone","lang","genre","pacing","metaLang","pronDict","elSpeed","elStyle","titleCard","bgmVol","look","channel","onscreen","bars","grain","leaks","sfx","endScreen","trans","subStyle","subPos","titleStyle","titlePos","factStyle","kwHL","punch","shake","progress","ambience"];
 function store(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
 function load(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
 function getV(id){ const e=$(id); return e.type==="checkbox"?(e.checked?"1":"0"):e.value; }
@@ -976,9 +966,7 @@ function cfCheck(acct){ if(!/^[0-9a-f]{32}$/i.test(acct)) throw new Error("Cloud
 const REAL="photorealistic, shot on a full-frame DSLR, 35mm lens, natural light, realistic textures and skin, high dynamic range, sharp focus, no watermark, no captions, not illustration, not cartoon, not CGI";
 function castText(s){ const C=S.chars||[]; if(!C.length) return ""; const who=new Set((s.who||[]).map(x=>String(x).trim()));
   C.forEach(c=>{ if(c.name&&(s.prompt||"").includes(c.name)) who.add(c.name); }); const L=C.filter(c=>who.has(c.name)&&c.look); return L.length?"People in this shot — "+L.map(c=>`${c.name}: ${c.look}`).join("; ")+". Keep them looking exactly like this.":""; }
-const HOOK_BOOST="SCROLL-STOPPING OPENING SHOT, thumbnail-worthy: one bold striking focal subject filling the frame, dramatic close-up or epic scale reveal, intense emotion, strong rim light and deep shadows, high contrast, one vivid accent colour against a dark background, mysterious and powerful, uncluttered composition";
-function isHook(s){ if(!$("hookPics")||!$("hookPics").checked) return false; if(s&&s._hk) return true; const i=S.scenes.indexOf(s); return i>=0&&i<2; }
-function fullPrompt(s){ const c=castText(s); return (isHook(s)?HOOK_BOOST+". ":"")+(c?c+" ":"")+s.prompt; }
+function fullPrompt(s){ const c=castText(s); return (c?c+" ":"")+s.prompt; }
 function imgPromptText(s,max=2000){ return `${fullPrompt(s)}. ${$("realism").checked?REAL+". ":""}${$("imgStyle").value}. ${$("format").value==="9:16"?"vertical composition":"wide landscape composition"}, main subject in the center`.slice(0,max); }
 function imgWH(){ return $("format").value==="9:16"?[576,1024]:[1024,576]; }
 async function httpMultipart(url,headers,fields){
@@ -1258,7 +1246,7 @@ function picPlanText(){ const sc=S.scenes.filter(s=>!s.own&&!s.useVideo&&!s.clip
 async function planOnly(){ if($("vidEngine").value!=="none") return status("🖼️ Extra pictures are only for picture-style videos (AI video clips = None)."); if(!PE()){ setV("picsEvery","smart"); saveSettings(true); }
   await guard(async()=>{ if(S.scenes.some(s=>!s.voice)) await runStep("v","🎙️ Voices",3); await planBeats(S.scenes,true); }); drawScenes(); updateCost(); showPlan(); }
 function showPlan(){ const p=picPlanText(), c=estCost(); const box=$("planBox"); if(!box) return; box.innerHTML=`🧠 <b>Picture plan:</b> ${p.total} pictures in total (${p.main} main + ${p.extra} extra) · a new picture about every ${p.every} s · still to make ≈ ₹${c.inr}`; log(`🧠 Picture plan: ${p.total} pictures (${p.main} main + ${p.extra} extra), new picture every ~${p.every}s`); }
-async function makeBeat(s,b){ b._hk=S.scenes.indexOf(s)<2; b.who=s.who; b.st={}; b.narration=b.text; await makeImage(b); delete b.st; }
+async function makeBeat(s,b){ b.who=s.who; b.st={}; b.narration=b.text; await makeImage(b); delete b.st; }
 async function runBeatsFor(list){
   if(!PE()) return 0; if($("imgEngine").value==="chatgptapp"){ log("Extra pictures need an automatic picture engine (not ChatGPT app mode)."); return 0; }
   await planBeats(list); showPlan();
@@ -1395,13 +1383,6 @@ const LOOKS={
   divine:[["soft-light","grad",["rgba(255,190,60,0.55)","rgba(40,60,160,0.45)"]],["screen","#2a1600",0.12]],
   pastel:[["screen","#30304a",0.18],["soft-light","#ffd6e8",0.25]]
 };
-function makeTex(k){ if(k!=="paper"&&k!=="halftone") return null; const c=document.createElement("canvas"), x=c.getContext("2d");
-  if(k==="paper"){ c.width=c.height=512; x.fillStyle="#fff"; x.fillRect(0,0,512,512); const im=x.getImageData(0,0,512,512);
-    for(let i=0;i<im.data.length;i+=4){ const v=228+Math.random()*27|0; im.data[i]=v; im.data[i+1]=v-4; im.data[i+2]=v-14; } x.putImageData(im,0,0);
-    x.strokeStyle="rgba(150,130,100,0.18)"; x.lineWidth=1; for(let k2=0;k2<140;k2++){ const a=Math.random()*512,b=Math.random()*512; x.beginPath(); x.moveTo(a,b); x.quadraticCurveTo(a+Math.random()*30-15,b+Math.random()*30-15,a+Math.random()*40-20,b+Math.random()*40-20); x.stroke(); }
-    for(let k2=0;k2<10;k2++){ const a=Math.random()*512,b=Math.random()*512,r=40+Math.random()*90, gr=x.createRadialGradient(a,b,0,a,b,r); gr.addColorStop(0,"rgba(190,160,110,0.12)"); gr.addColorStop(1,"rgba(190,160,110,0)"); x.fillStyle=gr; x.fillRect(0,0,512,512); } }
-  else { c.width=c.height=12; x.fillStyle="#fff"; x.fillRect(0,0,12,12); x.fillStyle="#555"; x.beginPath(); x.arc(3,3,1.7,0,7); x.arc(9,9,1.7,0,7); x.fill(); }
-  return c; }
 function makeGrain(){ const tiles=[]; for(let k=0;k<4;k++){ const c=document.createElement("canvas"); c.width=c.height=256; const x=c.getContext("2d"), im=x.createImageData(256,256); for(let i=0;i<im.data.length;i+=4){ const v=110+Math.random()*90|0; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255; } x.putImageData(im,0,0); tiles.push(c); } return tiles; }
 function boom(a,dest,t){
   const o=a.createOscillator(), g=a.createGain(); o.type="sine"; o.frequency.setValueAtTime(95,t); o.frequency.exponentialRampToValueAtTime(30,t+2);
@@ -1482,7 +1463,7 @@ async function renderVideo(auto,PV,ONE){
       if(g2.length>1) x.segs=g2; } });
   tl.forEach((x,j)=>{ x.ve=j<tl.length-1?tl[j+1].vs+TR:total; x.chunks=groupWords(x.words,SUB==="pop"?14:40,SUB==="pop"?3:9); const kw=x.words.find(w=>w.kw); x.kwT=kw?kw.a:null; });
   const KINDS=["zoom","flash","whip","fade","glitch","dip","spin","wipe","iris","blinds","doors","pixel","slideup","zoomout","blur"], STORY=["cut","push","cut","cut","zoom","push","cut","fade"], MOODTR={shock:"shakecut",tense:"dip",sad:"blur",mystery:"dip",action:"whip",reveal:"iris",happy:"zoomout",calm:"fade"}, tk=j=>(tl[j]&&tl[j].s.ed&&tl[j].s.ed.tr)?tl[j].s.ed.tr:TRANS==="mix"?KINDS[(j*7+3)%KINDS.length]:TRANS==="story"?STORY[(j*5+1)%STORY.length]:TRANS==="mood"?(MOODTR[tl[j]&&tl[j].mood]||"fade"):TRANS;
-  const look=LOOKS[val("look")]||[], grain=on("grain")?makeGrain():null, TEX=($("texture")&&$("texture").value)||"none", texTile=makeTex(TEX);
+  const look=LOOKS[val("look")]||[], grain=on("grain")?makeGrain():null;
   const barH=on("bars")?(W>H?Math.round((H-W/2.39)/2):Math.round(H*0.05)):0;
   const ST=screenTitle();
   const dest=a.createMediaStreamDestination(), mon=$("monitor").checked, srcs=[];
@@ -1585,19 +1566,6 @@ async function renderVideo(auto,PV,ONE){
     if(grain){ const pat=g.createPattern(grain[n%4],"repeat"); g.save(); g.globalCompositeOperation="overlay"; g.globalAlpha=0.16; g.translate(Math.random()*256,Math.random()*256); g.fillStyle=pat; g.fillRect(-256,-256,W+512,H+512); g.restore(); }
     if(val("look")==="vintage"){ g.globalAlpha=0.03+Math.random()*0.03; g.fillStyle=Math.random()<0.5?"#000":"#fff"; g.fillRect(0,0,W,H); g.globalAlpha=1;
       if(Math.random()<0.25){ g.strokeStyle="rgba(255,255,255,0.25)"; g.lineWidth=1.5*U; const x=Math.random()*W; g.beginPath(); g.moveTo(x,0); g.lineTo(x+(Math.random()-0.5)*20,H); g.stroke(); } } }
-  function texFx(n,T){ if(TEX==="none") return; g.save();
-    if(TEX==="paper"&&texTile){ g.globalCompositeOperation="multiply"; g.globalAlpha=0.55; g.fillStyle=g.createPattern(texTile,"repeat"); g.fillRect(0,0,W,H); }
-    else if(TEX==="halftone"&&texTile){ g.globalCompositeOperation="multiply"; g.globalAlpha=0.22; g.fillStyle=g.createPattern(texTile,"repeat"); g.fillRect(0,0,W,H); }
-    else if(TEX==="scanlines"){ const step=Math.max(3,Math.round(4*U)); g.fillStyle="rgba(0,0,0,0.22)"; for(let y=(n%2);y<H;y+=step) g.fillRect(0,y,W,Math.max(1,step/2|0));
-      const by=((T*0.18)%1.2-0.1)*H, bg=g.createLinearGradient(0,by-H*0.06,0,by+H*0.06); bg.addColorStop(0,"rgba(255,255,255,0)"); bg.addColorStop(0.5,"rgba(255,255,255,0.07)"); bg.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=bg; g.fillRect(0,by-H*0.06,W,H*0.12);
-      if(Math.random()<0.06){ const y=Math.random()*H, hh=6+Math.random()*18*U; g.drawImage(cv,0,y,W,hh,(Math.random()-0.5)*W*0.04,y,W,hh); }
-      g.globalCompositeOperation="screen"; g.globalAlpha=0.06; g.fillStyle="#ff0040"; g.fillRect(2*U,0,W,H); g.fillStyle="#00c8ff"; g.fillRect(-2*U,0,W,H); }
-    else if(TEX==="dust"){ g.fillStyle="rgba(20,15,10,0.55)"; for(let k=0;k<6;k++){ if(Math.random()<0.5) continue; const r=(0.6+Math.random()*2.2)*U; g.beginPath(); g.arc(Math.random()*W,Math.random()*H,r,0,7); g.fill(); }
-      if(Math.random()<0.18){ g.strokeStyle="rgba(240,230,210,0.35)"; g.lineWidth=1.2*U; const x=Math.random()*W, y=Math.random()*H; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+20*U,y+15*U,x+(Math.random()-0.5)*40*U,y+40*U); g.stroke(); }
-      if(Math.random()<0.3){ g.strokeStyle="rgba(255,255,255,0.18)"; g.lineWidth=1*U; const x=Math.random()*W; g.beginPath(); g.moveTo(x,0); g.lineTo(x+(Math.random()-0.5)*14,H); g.stroke(); } }
-    else if(TEX==="glow"){ if(!texFx.sm){ texFx.sm=document.createElement("canvas"); texFx.sm.width=Math.max(32,W/10|0); texFx.sm.height=Math.max(18,H/10|0); }
-      const sm=texFx.sm, sx=sm.getContext("2d"); sx.drawImage(cv,0,0,sm.width,sm.height); g.imageSmoothingEnabled=true; g.globalCompositeOperation="screen"; g.globalAlpha=0.28; g.drawImage(sm,0,0,W,H); }
-    g.restore(); }
   function vignette(){ const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*0.38,W/2,H/2,Math.max(W,H)*0.78); vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,0.6)"); g.fillStyle=vg; g.fillRect(0,0,W,H); }
   function bars(T){ if(!barH) return; const k=titleStart===0&&TITLE?ease(T/1.2):1, h=barH*k; g.fillStyle="#000"; g.fillRect(0,0,W,h); g.fillRect(0,H-h,W,h); }
   function progress(T){ if(!on("progress")||T>=BODY_END) return; const y=barH, h=Math.max(4,Math.round(6*U)); g.fillStyle="rgba(255,255,255,0.18)"; g.fillRect(0,y,W,h); g.fillStyle="#ffb03d"; g.fillRect(0,y,W*clamp(T/BODY_END),h); }
@@ -1700,7 +1668,7 @@ async function renderVideo(auto,PV,ONE){
         o.save(); o.translate(W/2,cy); o.scale(sc,sc); o.translate(-W/2,-cy); o.globalCompositeOperation="destination-out"; o.font=`400 ${sz}px ${DF.anton}`; o.textAlign="center"; o.textBaseline="middle"; L.forEach((ln,li)=>o.fillText(ln,W/2,t0+li*lh2)); o.globalCompositeOperation="source-over";
         o.lineWidth=Math.max(2,sz*0.012); o.strokeStyle=ACC; o.globalAlpha=0.9; L.forEach((ln,li)=>o.strokeText(ln,W/2,t0+li*lh2)); o.restore();
         g.globalAlpha=fade*clamp(tau/0.25); g.drawImage(oc,0,0); g.globalAlpha=fade;
-        const lab=($("channel").value.trim()||"").toUpperCase(); if(lab){ g.font=`400 ${Math.round(fs*0.7)}px ${DF.bebas}`; try{ g.letterSpacing=Math.round(10*U)+"px"; }catch(e){} g.fillStyle=ACC; g.globalAlpha=fade*ease((tau-1.2)/0.6); g.fillText(lab,W/2,H*0.07+fs*0.5); try{ g.letterSpacing="0px"; }catch(e){} }
+        
         BT=t0-sz*0.5; BB=t0+(L.length-1)*lh2+sz*0.5; lines.length=0; L.forEach(l=>lines.push(l)); subCol="#ffffff";
       } else if(TSTY==="slash"){
         let L=bal(DF.bebas,400,W*0.86,big*1.9); const sz=Math.min(big*1.9,fitFont(DF.bebas,400,L,W*0.88,H*0.6/L.length)); g.font=`400 ${sz}px ${DF.bebas}`; L=wrap(g,UP,W*0.88); const lh2=sz*0.95, t0=cy-(L.length-1)*lh2/2, bh=lh2*L.length+sz*0.15;
@@ -1823,10 +1791,8 @@ async function renderVideo(auto,PV,ONE){
     prep(i); prep(i+1); Object.keys(vids).forEach(k=>{ if(+k<i-1||(+k===i-1&&T>tl[i].vs+TR)) release(+k); });
     [i,i+1].forEach(j=>{ const v=vids[j], own=tl[j]&&tl[j].s.own; if(v&&!v.started&&T>=(own?tl[j].start:tl[j].vs)&&v.el.readyState>=2){ const ce=tl[j].s.ed||{}; v.el.playbackRate=own?1:ce.cspeed?+ce.cspeed:clamp(tl[j].s.clip.dur/(tl[j].ve-tl[j].vs),0.6,1); v.el.currentTime=+(ce.cstart||0); v.el.play().catch(()=>{}); v.started=true; } });
     const q=i>0?(T-tl[i].vs)/TR:1;
-    const pz=on("introHit")&&T<0.7?1+0.25*(1-ease(T/0.7)):1; if(pz>1){ g.save(); g.translate(W/2,H/2); g.scale(pz,pz); g.translate(-W/2,-H/2); }
     if(q<1) transition(tl[i-1],tl[i],T,clamp(q),tk(i)); else drawScene(tl[i],T,1);
-    if(pz>1) g.restore();
-    grade(tl[i]); moodFx(tl[i],T); leaks(T); texFx(n,T); vignette(); filmFx(n); if(on("introHit")&&T<0.4){ g.fillStyle=`rgba(255,255,255,${0.85*(1-T/0.4)})`; g.fillRect(0,0,W,H); }
+    grade(tl[i]); moodFx(tl[i],T); leaks(T); vignette(); filmFx(n);
     titleCard(T); lowerThird(tl[i],T); subtitles(tl[i],T); endScreen(T); bars(T); progress(T);
   }
   prep(0); prep(1); await sleep(600); frame(0);
@@ -2161,52 +2127,42 @@ const PRESETS={
  mystery:{look:"mystery",trans:"glitch",subStyle:"karaoke",titleStyle:"glitch",titlePos:"after",factStyle:"underline",kwHL:1,punch:1,shake:1,progress:1,bars:1,grain:1,leaks:0},
  history:{picTheme:"painting",look:"vintage",trans:"fade",subStyle:"type",titleStyle:"auto",titlePos:"after",factStyle:"auto",kwHL:1,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:1},
  clean:{look:"natural",trans:"fade",subStyle:"minimal",titleStyle:"gold",titlePos:"start",factStyle:"underline",kwHL:0,punch:0,shake:0,progress:0,bars:0,grain:0,leaks:0}};
-/* ---------- 📺 Channel styles (looks inspired by famous picture-only channels) ---------- */
+/* 📺 famous channel styles (in Quick preset) */
 const CHAN={
  lemmino:{n:"Dark minimal",r:"LEMMiNO-style",d:"Slow, quiet, very dark — serious mysteries",bg:"radial-gradient(circle at 30% 30%,#3a3a3a,#050505 70%)",
-  p:{picTheme:"darkmin",genre:"doc",tone:"रहस्यमय और रोमांचक",look:"mystery",texture:"none",trans:"dip",camMode:"push_in",camStr:"subtle",cutEvery:"3",subStyle:"minimal",subPos:"bottom",kwHL:0,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:0,sfx:1,ambience:0}},
+  p:{picTheme:"darkmin",look:"mystery",trans:"dip",camMode:"push_in",camStr:"subtle",cutEvery:"3",subStyle:"minimal",subPos:"bottom",kwHL:0,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:0,sfx:1,ambience:0}},
  coldfusion:{n:"Tech blue",r:"ColdFusion-style",d:"Cool blue, glossy tech — tech, business, future",bg:"linear-gradient(135deg,#031c3a,#0b6fa4 60%,#22d3ee)",
-  p:{picTheme:"techblue",genre:"doc",tone:"वैज्ञानिक और सरल",look:"coldblue",texture:"none",trans:"zoom",camMode:"mixed",camStr:"normal",cutEvery:"2",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
+  p:{picTheme:"techblue",look:"coldblue",trans:"zoom",camMode:"mixed",camStr:"normal",cutEvery:"2",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
  vox:{n:"Paper collage",r:"Vox / Johnny Harris-style",d:"Cut-outs, maps, red marker — smart explainers",bg:"linear-gradient(135deg,#efe3c8 0 55%,#e63946 55% 70%,#1d3557 70%)",
-  p:{picTheme:"collage",genre:"doc",tone:"वैज्ञानिक और सरल",look:"natural",texture:"paper",trans:"slideup",camMode:"mixed",camStr:"subtle",cutEvery:"2",subStyle:"box",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
+  p:{picTheme:"collage",look:"natural",trans:"slideup",camMode:"mixed",camStr:"subtle",cutEvery:"2",subStyle:"box",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
  epicmap:{n:"War map atlas",r:"Epic History / Kings and Generals-style",d:"Parchment maps & arrows — wars, empires, kings",bg:"linear-gradient(135deg,#d9c08c,#a9824d 60%,#6b4a24)",
-  p:{picTheme:"map",genre:"doc",tone:"ऐतिहासिक और गंभीर",look:"vintage",texture:"dust",trans:"fade",camMode:"pan_right",camStr:"subtle",cutEvery:"3",subStyle:"type",subPos:"bottom",kwHL:1,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:1,sfx:1,ambience:0}},
+  p:{picTheme:"map",look:"vintage",trans:"fade",camMode:"pan_right",camStr:"subtle",cutEvery:"3",subStyle:"type",subPos:"bottom",kwHL:1,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:1,sfx:1,ambience:0}},
  doodle:{n:"Doodle sketch",r:"History Matters / Sam O'Nella-style",d:"Funny marker doodles — light, fun history & facts",bg:"repeating-linear-gradient(0deg,#fafafa 0 18px,#e3e9f5 18px 19px)",
-  p:{picTheme:"doodle",genre:"doc",tone:"प्रेरणादायक",look:"natural",texture:"paper",trans:"cut",camMode:"push_in",camStr:"subtle",cutEvery:"0",subStyle:"minimal",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:0,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
+  p:{picTheme:"doodle",look:"natural",trans:"cut",camMode:"push_in",camStr:"subtle",cutEvery:"0",subStyle:"minimal",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:0,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
  oversimp:{n:"Cartoon cutout",r:"OverSimplified-style",d:"Big-eyed cartoon cut-outs — funny history wars",bg:"linear-gradient(135deg,#ffca28,#ff7043 55%,#5d4037)",
-  p:{picTheme:"cutout",genre:"doc",tone:"ऐतिहासिक और गंभीर",look:"natural",texture:"none",trans:"push",camMode:"mixed",camStr:"normal",cutEvery:"2",subStyle:"pop",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
+  p:{picTheme:"cutout",look:"natural",trans:"push",camMode:"mixed",camStr:"normal",cutEvery:"2",subStyle:"pop",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
  bedtime:{n:"Eerie CGI mystery",r:"Bedtime Stories-style",d:"Moonlit fog, tiny figures — unexplained cases",bg:"radial-gradient(circle at 70% 20%,#9fe3f0,#1b4b5a 35%,#020b12 75%)",
-  p:{picTheme:"eerie",genre:"horror",tone:"रहस्यमय और रोमांचक",look:"mystery",texture:"none",trans:"dip",camMode:"drift",camStr:"subtle",cutEvery:"3",subStyle:"minimal",subPos:"bottom",kwHL:0,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:0,sfx:1,ambience:1}},
+  p:{picTheme:"eerie",look:"mystery",trans:"dip",camMode:"drift",camStr:"subtle",cutEvery:"3",subStyle:"minimal",subPos:"bottom",kwHL:0,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:0,sfx:1,ambience:1}},
  zem:{n:"Red-black mystery",r:"Zem TV-style (Hindi)",d:"Dark photos, red text, fast cuts — Hindi mysteries",bg:"linear-gradient(135deg,#000 0 50%,#b0001c 50% 62%,#111 62%)",
-  p:{picTheme:"redmystery",genre:"crime",tone:"रहस्यमय और रोमांचक",look:"crimson",texture:"none",trans:"story",camMode:"auto",camStr:"normal",cutEvery:"1",subStyle:"pop",subPos:"middle",kwHL:1,punch:1,shake:1,progress:1,bars:0,grain:1,leaks:0,sfx:1,ambience:0}},
+  p:{picTheme:"redmystery",look:"crimson",trans:"story",camMode:"auto",camStr:"normal",cutEvery:"1",subStyle:"pop",subPos:"middle",kwHL:1,punch:1,shake:1,progress:1,bars:0,grain:1,leaks:0,sfx:1,ambience:0}},
  shivoham:{n:"Divine mythology",r:"Project Shivoham-style (Hindi)",d:"Glowing gods, golden light — Hindu gods & legends",bg:"radial-gradient(circle at 50% 35%,#ffe08a,#ff9800 30%,#1a237e 80%)",
-  p:{picTheme:"divine",genre:"doc",tone:"प्रेरणादायक",look:"divine",texture:"glow",trans:"fade",camMode:"tilt_up",camStr:"subtle",cutEvery:"3",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:0,shake:0,progress:0,bars:1,grain:0,leaks:1,sfx:1,ambience:0}},
+  p:{picTheme:"divine",look:"divine",trans:"fade",camMode:"tilt_up",camStr:"subtle",cutEvery:"3",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:0,shake:0,progress:0,bars:1,grain:0,leaks:1,sfx:1,ambience:0}},
  miniature:{n:"Indian miniature",r:"Indian history channels",d:"Mughal & Rajput painting — kings, courts, old India",bg:"linear-gradient(135deg,#c62828,#f9a825 50%,#1b5e20)",
-  p:{picTheme:"miniature",genre:"doc",tone:"ऐतिहासिक और गंभीर",look:"natural",texture:"paper",trans:"fade",camMode:"pan_left",camStr:"subtle",cutEvery:"3",subStyle:"type",subPos:"bottom",kwHL:1,punch:0,shake:0,progress:0,bars:0,grain:0,leaks:1,sfx:1,ambience:0}},
+  p:{picTheme:"miniature",look:"natural",trans:"fade",camMode:"pan_left",camStr:"subtle",cutEvery:"3",subStyle:"type",subPos:"bottom",kwHL:1,punch:0,shake:0,progress:0,bars:0,grain:0,leaks:1,sfx:1,ambience:0}},
  bolly:{n:"Retro Bollywood",r:"Bollywood facts channels",d:"Hand-painted 70s poster art — Bollywood stories",bg:"linear-gradient(135deg,#ff3d00,#ffea00 55%,#d500f9)",
-  p:{picTheme:"bolly",genre:"doc",tone:"रहस्यमय और रोमांचक",look:"retro",texture:"halftone",trans:"zoom",camMode:"push_fast",camStr:"normal",cutEvery:"1.5",subStyle:"pop",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:1,leaks:1,sfx:1,ambience:0}},
+  p:{picTheme:"bolly",look:"retro",trans:"zoom",camMode:"push_fast",camStr:"normal",cutEvery:"1.5",subStyle:"pop",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:1,leaks:1,sfx:1,ambience:0}},
  kurz:{n:"Cosmic flat science",r:"Kurzgesagt-inspired",d:"Neon vector art on dark blue — space & science",bg:"radial-gradient(circle at 30% 70%,#5eead4,#7c3aed 35%,#0b1033 75%)",
-  p:{picTheme:"cosmic",genre:"doc",tone:"वैज्ञानिक और सरल",look:"natural",texture:"none",trans:"iris",camMode:"drift",camStr:"normal",cutEvery:"2",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
+  p:{picTheme:"cosmic",look:"natural",trans:"iris",camMode:"drift",camStr:"normal",cutEvery:"2",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
  noir:{n:"Noir crime file",r:"True-crime case channels",d:"Black & white shadows — old crime cases",bg:"repeating-linear-gradient(170deg,#000 0 14px,#d9d9d9 14px 22px)",
-  p:{picTheme:"noir",genre:"crime",tone:"रहस्यमय और रोमांचक",look:"bw",texture:"dust",trans:"dip",camMode:"push_in",camStr:"subtle",cutEvery:"2",subStyle:"type",subPos:"bottom",kwHL:0,punch:1,shake:0,progress:0,bars:1,grain:1,leaks:0,sfx:1,ambience:1}},
+  p:{picTheme:"noir",look:"bw",trans:"dip",camMode:"push_in",camStr:"subtle",cutEvery:"2",subStyle:"type",subPos:"bottom",kwHL:0,punch:1,shake:0,progress:0,bars:1,grain:1,leaks:0,sfx:1,ambience:1}},
  dhruv:{n:"Dark infographic",r:"Dhruv Rathee-style explainers",d:"Icons, charts, maps on navy — news & facts",bg:"linear-gradient(135deg,#0a1630,#1e3a8a 60%,#facc15 60% 64%,#0a1630 64%)",
-  p:{picTheme:"infographic",genre:"doc",tone:"वैज्ञानिक और सरल",look:"natural",texture:"none",trans:"slideup",camMode:"mixed",camStr:"subtle",cutEvery:"2",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
+  p:{picTheme:"infographic",look:"natural",trans:"slideup",camMode:"mixed",camStr:"subtle",cutEvery:"2",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
  vhs:{n:"VHS found footage",r:"Creepy found-footage channels",d:"Grainy 90s camcorder — real-feel horror",bg:"linear-gradient(180deg,#1c2a24,#3a5a4a 50%,#0d1512),repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 4px)",
-  p:{picTheme:"vhs",genre:"horror",tone:"रहस्यमय और रोमांचक",look:"vhs",texture:"scanlines",trans:"glitch",camMode:"handheld",camStr:"normal",cutEvery:"1.5",subStyle:"minimal",subPos:"bottom",kwHL:0,punch:1,shake:1,progress:0,bars:0,grain:1,leaks:0,sfx:1,ambience:1}},
+  p:{picTheme:"vhs",look:"vhs",trans:"glitch",camMode:"handheld",camStr:"normal",cutEvery:"1.5",subStyle:"minimal",subPos:"bottom",kwHL:0,punch:1,shake:1,progress:0,bars:0,grain:1,leaks:0,sfx:1,ambience:1}},
  srpay:{n:"Real-life story",r:"SR PAY STORIES-style",d:"Real everyday-India photos — stories & true crime",bg:"linear-gradient(135deg,#ffb03d,#8d5a2b 60%,#2b1a0e)",p:null}
 };
 Object.entries(CHAN).forEach(([k,c])=>{ if(c.p) PRESETS["ch_"+k]={...c.p,textPack:"auto",titleStyle:"auto",factStyle:"auto",titleCard:1,onscreen:1,endScreen:1}; });
-PRESETS.ch_srpay={...PRESETS.story,texture:"none",genre:"crime",textPack:"auto",titleStyle:"auto",factStyle:"auto"};
-function drawChan(){ const gEl=$("chanGrid"); if(!gEl) return; const cur=load("hdm2_chanStyle")||"";
-  gEl.innerHTML=Object.entries(CHAN).map(([k,c])=>{ const pk=TEXTPACKS[(c.p&&c.p.picTheme)||"photo"]||TEXTPACKS.cinematic;
-   return `<div class="cs${k===cur?" on":""}" onclick="pickChan('${k}')"><div class="sw" style="background:${c.bg}"><b style="font-family:${pk.tf.replace(/"/g,"'")};color:${pk.acc}">Aa</b><span>${esc(THEMES[(c.p&&c.p.picTheme)||"photo"].l.split(" ")[0])} ${esc(c.n)}</span></div><div class="ds">${esc(c.d)}<br><i>${esc(c.r)}</i></div></div>`; }).join(""); }
-function pickChan(k){ const c=CHAN[k]; if(!c) return; if($("chanStyle")) $("chanStyle").value=k; store("hdm2_chanStyle",k);
-  const ps=$("preset"); if(ps){ if(![...ps.options].some(o=>o.value==="ch_"+k)) ps.add(new Option("📺 "+c.n,"ch_"+k)); ps.value="ch_"+k; }
-  applyPreset("ch_"+k); drawChan();
-  if($("chanInfo")) $("chanInfo").innerHTML=`✅ <b>${esc(c.n)}</b> — ${esc(THEMES[$("picTheme").value].l)} pictures · ${esc($("look").selectedOptions[0].text)} colours · ${esc(TEXTPACKS[$("picTheme").value]?TEXTPACKS[$("picTheme").value].n:"auto")} text. Fine-tune anything in step 3.`;
-  if(S.scenes.some(s=>s.img)) status(`📺 ${c.n} style set. New pictures use it — tap "🔄 Remake all pictures" to restyle the ones already made.`); }
-setTimeout(()=>{ const ps=$("preset"); if(ps){ const og=document.createElement("optgroup"); og.label="📺 Famous channel styles"; Object.entries(CHAN).forEach(([k,c])=>og.appendChild(new Option(c.n+" ("+c.r+")","ch_"+k))); ps.appendChild(og);
-  ps.addEventListener("change",()=>{ const v=ps.value; if(v.startsWith("ch_")){ store("hdm2_chanStyle",v.slice(3)); drawChan(); } }); } drawChan(); },0);
+setTimeout(()=>{ const ps=$("preset"); if(!ps) return; const og=document.createElement("optgroup"); og.label="📺 Famous channel styles"; Object.entries(CHAN).forEach(([k,c])=>{ if(c.p) og.appendChild(new Option(c.n+" ("+c.r+")","ch_"+k)); }); ps.appendChild(og); },0);
 function applyPreset(k){ const p=PRESETS[k]; if(!p) return; Object.entries(p).forEach(([id,v])=>setV(id,typeof v==="number"?String(v):v)); if(p.picTheme&&!p.imgStyle) setTheme(p.picTheme); else if(p.picTheme){ ["picTheme2"].forEach(id=>$(id).value=p.picTheme); } refreshUI(); if(S.scenes.length){ applyRule(); saveProj(); drawScenes(); } saveSettings(true); log("Style preset applied: "+$("preset").selectedOptions[0].text); }
 function copyDesc(){ const t=S.title+"\n\n"+S.description+(window._chapters?"\n\n⏱️ Chapters\n"+window._chapters:""); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("Copied"),()=>prompt("Copy:",t)); }
 /* ---------- my own clips (GenV / FlixGen / any app) ---------- */
