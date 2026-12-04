@@ -38,3 +38,9 @@ Every push to `main` builds the APK in GitHub Actions → download **HindiDocMak
 Let GitHub make the AI clips while your phone is locked. The bot lives in a separate repo, **doc-video-bot** (see its README for the 10-minute setup).
 Then in the app: ⚙️ Settings → ☁️ Cloud video bot → GitHub token + repo → tap **☁️ Send to cloud bot**, later **⬇️ Get clips**.
 **🆓 v5.4:** pick "My own model — Kaggle free GPU" as the bot engine to make clips at ₹0 with open-source LTX-Video or Wan 2.2.
+
+## 📺 Channel styles (new in v6.16)
+Step 1 now has a **Channel style** gallery — one tap sets the picture theme, colour look, text pack, transitions, camera motion, subtitles and effects together. 16 looks inspired by famous picture-only channels:
+Dark minimal (LEMMiNO-style) · Tech blue (ColdFusion) · Paper collage (Vox / Johnny Harris) · War map atlas (Epic History / Kings and Generals) · Doodle sketch (History Matters) · Cartoon cutout (OverSimplified) · Eerie CGI mystery (Bedtime Stories) · Red-black mystery (Zem TV) · Divine mythology (Project Shivoham) · Indian miniature · Retro Bollywood poster · Cosmic flat science (Kurzgesagt-inspired) · Noir crime file · Dark infographic (Dhruv Rathee-style) · VHS found footage · Real-life story (SR PAY).
+Only the *look* is borrowed — channel names never go into picture prompts, and your story, words and pictures stay original.
+Also new: 7 colour looks (cold blue, crimson, sepia, retro 70s, VHS, divine gold, pastel) and a **🧻 Texture overlay** (paper, halftone, VHS scanlines, film dust, dreamy glow).
