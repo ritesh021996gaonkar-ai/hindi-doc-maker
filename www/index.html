@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hindi Doc Maker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@600;700&family=Poppins:wght@600;800&family=Teko:wght@600&family=Kalam:wght@700&family=Rozha+One&family=Bangers&family=Press+Start+2P&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@600;700&family=Poppins:wght@600;800&family=Teko:wght@600&family=Kalam:wght@700&family=Rozha+One&family=Bangers&family=Press+Start+2P&family=Special+Elite&family=Permanent+Marker&family=Anton&family=Bebas+Neue&family=Cinzel:wght@700;900&family=Archivo+Black&family=Bungee&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--text:#e8eaf0;--muted:#9aa3b2;--acc:#ff8a3d;--ok:#3ecf8e;--bad:#ff5d5d;--blue:#5b9dff}
 *{box-sizing:border-box}
@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.21</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.22</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -124,7 +124,7 @@ details summary{cursor:pointer;font-weight:700}
   <select id="camMode"><option value="kenburns">🔍 Slow zoom (Ken Burns) — smooth</option><option value="smart">🎯 Follow the words — smooth moves that match each scene</option><option value="pan">↔️ Slow pan</option><option value="mixed">🎞️ Mixed gentle moves</option><option value="static">⏹️ No movement</option></select>
   <label>Movement speed</label>
   <div class="seg" id="spSeg"><button data-v="0.5">Slow</button><button data-v="1" class="on">Normal</button><button data-v="1.7">Fast</button></div>
-  <div class="row"><div><label>Between pictures</label><select id="trPic"><option value="cut">✂️ Cut</option><option value="fade">🌫️ Crossfade</option><option value="zoom">🔍 Zoom through</option><option value="slide">➡️ Slide</option><option value="whip">💨 Whip pan</option><option value="flash">⚡ Flash</option><option value="dip">⚫ Dip to black</option><option value="blur">💧 Blur</option></select></div><div><label>Between scenes</label><select id="trScene"><option value="cut">✂️ Cut</option><option value="fade">🌫️ Crossfade</option><option value="zoom">🔍 Zoom through</option><option value="slide">➡️ Slide</option><option value="whip">💨 Whip pan</option><option value="flash">⚡ Flash</option><option value="dip">⚫ Dip to black</option><option value="blur">💧 Blur</option></select></div></div>
+  <div class="row"><div><label>Between pictures</label><select id="trPic"><option value="cut">✂️ Cut</option><option value="fade">🌫️ Crossfade</option><option value="zoom">🔍 Zoom through</option><option value="slide">➡️ Slide</option><option value="whip">💨 Whip pan</option><option value="flash">⚡ Flash</option><option value="dip">⚫ Dip to black</option><option value="blur">💧 Blur</option><option value="glitch">📺 Glitch</option><option value="spin">🌀 Spin</option><option value="wipe">▶️ Wipe</option><option value="iris">⭕ Circle reveal</option></select></div><div><label>Between scenes</label><select id="trScene"><option value="cut">✂️ Cut</option><option value="fade">🌫️ Crossfade</option><option value="zoom">🔍 Zoom through</option><option value="slide">➡️ Slide</option><option value="whip">💨 Whip pan</option><option value="flash">⚡ Flash</option><option value="dip">⚫ Dip to black</option><option value="blur">💧 Blur</option><option value="glitch">📺 Glitch</option><option value="spin">🌀 Spin</option><option value="wipe">▶️ Wipe</option><option value="iris">⭕ Circle reveal</option></select></div></div>
   <label>Transition length</label><select id="trLen"><option value="0.2">Quick (0.2 s)</option><option value="0.35" selected>Normal (0.35 s)</option><option value="0.6">Slow (0.6 s)</option></select>
   <p class="muted">Tip: each scene's camera can also be changed in 📝 Script &amp; pictures below. Use 👁️ Preview to see changes before the final render.</p>
   <button class="small sec" onclick="preview()">👁️ Preview first 15 seconds</button>
@@ -286,10 +286,10 @@ function errMsg(d){ if(!d) return ""; if(typeof d==="string") return d.slice(0,3
 let AC=null; function ac(){ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); return AC; }
 
 /* =====================================================================
-   STYLES — 15 original looks. Each one sets pictures, script tone,
+   STYLES — 34 original looks. Each one sets pictures, script tone,
    text design, music mood, voice type and living-picture effects.
    ===================================================================== */
-const F={baloo:'"Baloo 2","Hind",sans-serif',hind:'"Hind","Noto Sans Devanagari",sans-serif',pop:'"Poppins","Hind",sans-serif',teko:'"Teko","Hind",sans-serif',kalam:'"Kalam","Hind",cursive',rozha:'"Rozha One","Hind",serif',bang:'"Bangers","Baloo 2",sans-serif',pixel:'"Press Start 2P",monospace',type:'"Special Elite","Courier New",monospace',marker:'"Permanent Marker","Kalam",cursive'};
+const F={baloo:'"Baloo 2","Hind",sans-serif',hind:'"Hind","Noto Sans Devanagari",sans-serif',pop:'"Poppins","Hind",sans-serif',teko:'"Teko","Hind",sans-serif',kalam:'"Kalam","Hind",cursive',rozha:'"Rozha One","Hind",serif',bang:'"Bangers","Baloo 2",sans-serif',pixel:'"Press Start 2P",monospace',type:'"Special Elite","Courier New",monospace',marker:'"Permanent Marker","Kalam",cursive',anton:'"Anton","Teko","Hind",sans-serif',bebas:'"Bebas Neue","Teko","Hind",sans-serif',cinzel:'"Cinzel","Rozha One","Hind",serif',archivo:'"Archivo Black","Poppins","Hind",sans-serif',bungee:'"Bungee","Baloo 2","Hind",sans-serif'};
 const STYLES={
  collage:{n:"Newsroom collage",e:"📰",d:"Black-and-white cut-outs with bold yellow — like the big explainer channels",
   art:"mixed-media editorial collage, black-and-white halftone photographs cut out with thick bright yellow outlines, bright yellow circles and torn yellow shapes behind the main subject, grungy off-white newsprint paper background with halftone dot patterns, a small technical pen-and-ink line drawing inset, bold yellow curved arrows, high-contrast monochrome photos with ONLY bright yellow (#FFE003) as accent colour, layered scrapbook composition, no text, no logos",
@@ -361,7 +361,92 @@ const STYLES={
  horror:{n:"Dark mystery",e:"🌫️",d:"Foggy, eerie paintings — haunted places, unsolved mysteries",
   art:"dark eerie digital painting, deep shadows, thick fog and mist, cold desaturated blue tones with a single warm light, unsettling atmosphere, cinematic composition, Indian locations",
   tone:"slow suspense, whispers of mystery, cliffhangers between scenes",
-  text:{f:F.type,c:"#fff",bg:"#7a0000",acc:"#ff5252",box:"stamp"},music:"mystery",voice:{g:"male",a:"middle_aged",w:["deep","dark","whisper","suspense"]},fx:{p:"fog",grade:"contrast(1.08) saturate(0.85)",flick:0},cap:{c:"#fff",bg:"rgba(0,0,0,.65)"}}
+  text:{f:F.type,c:"#fff",bg:"#7a0000",acc:"#ff5252",box:"stamp"},music:"mystery",voice:{g:"male",a:"middle_aged",w:["deep","dark","whisper","suspense"]},fx:{p:"fog",grade:"contrast(1.08) saturate(0.85)",flick:0},cap:{c:"#fff",bg:"rgba(0,0,0,.65)"}},
+ darkmin:{n:"Dark minimal",e:"🌑",d:"Deep blacks, one light, lots of empty space — calm, serious mysteries",
+  art:"dark moody minimalist documentary still, deep blacks, single dramatic light source, muted desaturated colours, lots of negative space, quiet mysterious atmosphere, clean composition, Indian places and objects",
+  tone:"calm, slow and thoughtful; precise words, quiet suspense, every fact lands",
+  text:{f:F.pop,c:"#fff",bg:"rgba(0,0,0,.7)",acc:"#e8e8e8",box:"bar"},music:"mystery",voice:{g:"male",a:"middle_aged",w:["calm","deep","narration","soft"]},fx:{p:"dust",grade:"contrast(1.08) saturate(0.7)",flick:0},cap:{c:"#fff",bg:"rgba(0,0,0,.55)"},intro:"trailer",
+  cam:{mode:"kenburns",spd:0.5,tp:"fade",ts:"dip",tl:0.6,notes:"Very slow zooms, soft crossfades and dips to black between scenes."}},
+ techblue:{n:"Tech blue",e:"💠",d:"Sleek, glossy, cool-blue tech look — tech, business, the future",
+  art:"sleek futuristic technology photograph, cool blue and cyan lighting, glossy reflections, clean dark background, high-tech devices, data centres and modern Indian cities at night, cinematic",
+  tone:"sharp, modern and confident; big numbers, how-it-works clarity",
+  text:{f:F.bebas,c:"#fff",bg:"#22d3ee",acc:"#67e8f9",box:"neon"},music:"curious",voice:{g:"male",a:"young",w:["clear","confident","professional"]},fx:{p:"scan",grade:"contrast(1.06) saturate(0.9) hue-rotate(-8deg)",flick:0},cap:{c:"#fff",bg:"rgba(0,20,40,.7)"},intro:"glitch",
+  cam:{mode:"smart",spd:1,tp:"glitch",ts:"zoom",tl:0.3,notes:"Smooth moves, quick glitch cuts between pictures, zoom-through between scenes."}},
+ map:{n:"Old map atlas",e:"🗺️",d:"Parchment maps, armies as arrows — history, wars, empires",
+  art:"antique hand-painted atlas illustration on aged parchment, top-down maps of Indian regions with hand-drawn terrain, rivers and mountains, armies shown as coloured blocks and arrows, forts and cities as tiny drawings, ink and watercolour",
+  tone:"epic history narrator — clear timeline, who moved where and why it mattered",
+  text:{f:F.cinzel,c:"#3b1d07",bg:"#f3d9a4",acc:"#b5651d",box:"scroll"},music:"epic",voice:{g:"male",a:"middle_aged",w:["deep","storyteller","narration","calm"]},fx:{p:"dust",grade:"sepia(0.15)",flick:0},cap:{c:"#fff3d6",bg:"rgba(60,25,5,.7)"},intro:"stack",
+  cam:{mode:"pan",spd:0.6,tp:"slide",ts:"wipe",tl:0.45,notes:"Slow pans across the map, slides between pictures, wipes between scenes."}},
+ cutout:{n:"Cartoon cut-out history",e:"🎭",d:"Funny flat cut-out characters with big eyes — light, fun history",
+  art:"flat 2D cartoon cut-out style, simple rounded original characters with big expressive eyes and tiny bodies, bold outlines, flat bright colours, simple painted backgrounds, humorous historical storytelling, Indian kings, soldiers and villagers",
+  tone:"funny, cheeky and fast; jokes between facts, but every fact is true",
+  text:{f:F.baloo,c:"#222",bg:"#ffca28",acc:"#e53935",box:"comic"},music:"playful",voice:{g:"male",a:"young",w:["fun","expressive","energetic","conversational"]},fx:{p:"none",grade:"saturate(1.08)",flick:0},cap:{c:"#fff",bg:"rgba(0,0,0,.65)"},intro:"stack",
+  cam:{mode:"mixed",spd:1,tp:"cut",ts:"iris",tl:0.35,notes:"Gentle mixed moves, hard cuts for jokes, circle reveal between scenes."}},
+ eerie:{n:"Eerie 3D mystery",e:"🌌",d:"Hyper-detailed moonlit 3D scenes with fog — unexplained mysteries",
+  art:"hyper-detailed realistic CGI render, eerie unexplained mystery scene in India, cold teal and blue moonlight, volumetric fog, tiny lone figure for scale, ancient ruins and lonely roads, haunting cinematic atmosphere",
+  tone:"slow, haunting and curious; questions hang in the air, cliffhangers between scenes",
+  text:{f:F.cinzel,c:"#e6f7ff",bg:"rgba(0,20,30,.75)",acc:"#8fd3e8",box:"bar"},music:"mystery",voice:{g:"male",a:"middle_aged",w:["deep","dark","suspense","whisper"]},fx:{p:"fog",grade:"contrast(1.08) saturate(0.85) hue-rotate(-10deg)",flick:0},cap:{c:"#fff",bg:"rgba(0,10,20,.65)"},intro:"trailer",
+  cam:{mode:"kenburns",spd:0.5,tp:"fade",ts:"dip",tl:0.6,notes:"Slow creeping zooms, crossfades and dips to black."}},
+ redmystery:{n:"Red-black mystery",e:"🔴",d:"High-contrast dark photos with red accents — Hindi mystery channels",
+  art:"realistic dramatic photograph, dark background, high contrast, deep red and black colour accents, mysterious evidence-style documentary look, Indian locations, cinematic",
+  tone:"gripping and dramatic; short punchy lines, shocking reveals, 'but then…' cliffhangers",
+  text:{f:F.anton,c:"#fff",bg:"#c0102a",acc:"#ff1f3d",box:"bar"},music:"mystery",voice:{g:"male",a:"middle_aged",w:["deep","dramatic","suspense","strong"]},fx:{p:"dust",grade:"contrast(1.15) saturate(0.8)",flick:1},cap:{c:"#fff",bg:"rgba(40,0,0,.7)"},intro:"slam",
+  cam:{mode:"smart",spd:1,tp:"cut",ts:"flash",tl:0.25,notes:"Moves that follow the words, hard cuts, flash between scenes."}},
+ divine:{n:"Divine mythology",e:"🕉️",d:"Glowing gods, golden aura, celestial light — Hindu gods & legends",
+  art:"divine Hindu mythology digital painting, glowing golden aura, celestial light rays, ornate traditional jewellery and clothing, epic scale temples and heavens, rich saffron, gold and deep blue colours, majestic and devotional, respectful",
+  tone:"reverent, grand and emotional; tells the legend with devotion and wonder",
+  text:{f:F.cinzel,c:"#3b1d07",bg:"#ffd54f",acc:"#ffb300",box:"scroll"},music:"folk",voice:{g:"male",a:"middle_aged",w:["deep","calm","storyteller","warm"]},fx:{p:"embers",grade:"saturate(1.1) contrast(1.04)",flick:0},cap:{c:"#fff3d6",bg:"rgba(40,20,0,.65)"},intro:"trailer",
+  cam:{mode:"kenburns",spd:0.6,tp:"fade",ts:"zoom",tl:0.5,notes:"Slow majestic zooms, crossfades, zoom-through between scenes."}},
+ bolly:{n:"Retro Bollywood poster",e:"🎞️",d:"Hand-painted 70s film-poster art — Bollywood stories",
+  art:"hand-painted 1970s Indian movie poster art, bold saturated colours, dramatic expressive faces of original characters, painterly brush strokes, vintage print texture, no text, no letters",
+  tone:"filmy, masaledaar and dramatic; behind-the-scenes gossip-style facts with punch",
+  text:{f:F.bungee,c:"#fff",bg:"#ff3d00",acc:"#ffea00",box:"comic"},music:"retro",voice:{g:"male",a:"middle_aged",w:["dramatic","expressive","energetic"]},fx:{p:"scratch",grade:"saturate(1.2) contrast(1.05)",flick:0},cap:{c:"#ffea00",bg:"rgba(0,0,0,.7)"},intro:"slam",
+  cam:{mode:"mixed",spd:1,tp:"zoom",ts:"spin",tl:0.35,notes:"Mixed moves, zoom punches, filmy spin between scenes."}},
+ cosmic:{n:"Cosmic flat science",e:"🪐",d:"Glowing neon vector art on dark blue — space & science",
+  art:"vibrant flat vector illustration, glowing neon colours on a deep dark blue background, soft gradients, cute simplified shapes, space, planets, cells and science theme, clean modern explainer art, no text",
+  tone:"curious and mind-blowing; scale comparisons, 'imagine this…' moments",
+  text:{f:F.pop,c:"#fff",bg:"#7c3aed",acc:"#5eead4",box:"pill"},music:"calm",voice:{g:"female",a:"young",w:["clear","warm","curious","friendly"]},fx:{p:"stars",grade:"saturate(1.1)",flick:0},cap:{c:"#fff",bg:"rgba(10,10,40,.7)"},intro:"stack",
+  cam:{mode:"smart",spd:0.8,tp:"fade",ts:"zoom",tl:0.4,notes:"Smooth floating moves, crossfades, zoom-through between scenes."}},
+ noir:{n:"Noir crime",e:"🖤",d:"Black & white, hard shadows, smoke — old crime cases",
+  art:"black and white film noir photograph, hard shadows, light through window blinds, smoke, 1950s–70s Indian city atmosphere, detective mood, high contrast",
+  tone:"hard-boiled detective narration; case-file facts, slow tension",
+  text:{f:F.type,c:"#111",bg:"#e8e8e8",acc:"#d9d9d9",box:"stamp"},music:"mystery",voice:{g:"male",a:"old",w:["deep","raspy","calm","storyteller"]},fx:{p:"scratch",grade:"grayscale(1) contrast(1.2)",flick:1},cap:{c:"#fff",bg:"rgba(0,0,0,.7)"},intro:"glitch",
+  cam:{mode:"pan",spd:0.6,tp:"cut",ts:"dip",tl:0.45,notes:"Slow pans, hard cuts, dips to black between scenes."}},
+ infographic:{n:"Dark news infographic",e:"📈",d:"Clean icons, charts and maps on navy — news & facts explainers",
+  art:"clean modern infographic illustration, dark navy background, bold icons, simple charts and maps of India, one highlighted key element, professional news explainer graphic, no text, no numbers",
+  tone:"fast, factual and crisp like a top news explainer; numbers made simple",
+  text:{f:F.archivo,c:"#111",bg:"#facc15",acc:"#3b82f6",box:"highlight"},music:"curious",voice:{g:"male",a:"young",w:["clear","confident","professional","energetic"]},fx:{p:"none",grade:"none",flick:0},cap:{c:"#fff",bg:"rgba(0,10,40,.75)"},intro:"slam",
+  cam:{mode:"smart",spd:1,tp:"slide",ts:"wipe",tl:0.3,notes:"Moves that follow the words, slides, wipes between scenes."}},
+ vhs:{n:"VHS found footage",e:"📼",d:"Grainy 90s camcorder frames — creepy real-feel horror",
+  art:"grainy 1990s VHS camcorder still, low light, washed-out colours, slight motion blur, found footage horror, unsettling ordinary Indian place, old house, empty corridor",
+  tone:"creepy and personal, like someone found this tape; uneasy pauses",
+  text:{f:F.type,c:"#fff",bg:"rgba(0,0,0,.6)",acc:"#ff3b3b",box:"stamp"},music:"mystery",voice:{g:"male",a:"young",w:["whisper","dark","suspense"]},fx:{p:"vhs",grade:"saturate(0.7) contrast(1.1)",flick:1},cap:{c:"#fff",bg:"rgba(0,0,0,.6)"},intro:"glitch",
+  cam:{mode:"mixed",spd:1,tp:"glitch",ts:"glitch",tl:0.3,notes:"Handheld-feel mixed moves with glitch cuts."}},
+ epic:{n:"Epic history painting",e:"⚔️",d:"Grand oil-painting battles and kings — big history stories",
+  art:"epic historical oil painting, grand battle and royal court scenes of ancient and medieval India, dramatic sky, rich warm colours, painterly brush strokes, museum masterpiece style, original characters",
+  tone:"grand and cinematic; builds to battles and turning points",
+  text:{f:F.cinzel,c:"#fff3d6",bg:"rgba(30,15,0,.75)",acc:"#f6c66a",box:"bar"},music:"epic",voice:{g:"male",a:"middle_aged",w:["deep","dramatic","narration","strong"]},fx:{p:"embers",grade:"contrast(1.06) saturate(1.05)",flick:0},cap:{c:"#fff",bg:"rgba(0,0,0,.6)"},intro:"trailer",
+  cam:{mode:"kenburns",spd:0.7,tp:"fade",ts:"zoom",tl:0.45,notes:"Slow zooms over the paintings, crossfades, zoom-through between scenes."}},
+ temple:{n:"Temple stone carving",e:"🛕",d:"Stories carved in ancient stone — temples, kings, gods",
+  art:"intricate ancient Indian temple stone relief carving, sandstone and granite, detailed sculpted figures telling the story, warm sunlight raking across the carving, deep shadows, Hampi and Khajuraho style craftsmanship",
+  tone:"ancient and wonder-filled; reveals hidden meanings like a temple guide",
+  text:{f:F.rozha,c:"#3b1d07",bg:"#e8c890",acc:"#8b4513",box:"scroll"},music:"folk",voice:{g:"male",a:"old",w:["deep","calm","storyteller"]},fx:{p:"dust",grade:"sepia(0.2) contrast(1.05)",flick:0},cap:{c:"#fff3d6",bg:"rgba(50,25,5,.7)"},intro:"trailer",
+  cam:{mode:"pan",spd:0.5,tp:"fade",ts:"dip",tl:0.5,notes:"Slow pans across the carvings, crossfades, dips between scenes."}},
+ neon:{n:"Neon cyberpunk",e:"🌃",d:"Rainy neon city nights — future, tech, crime",
+  art:"cyberpunk digital art, rainy neon-lit Indian city street at night, pink and cyan neon signs without readable text, reflections on wet roads, futuristic, cinematic",
+  tone:"edgy and fast; future-shock facts and twists",
+  text:{f:F.bebas,c:"#fff",bg:"#ff2bd6",acc:"#22e6ff",box:"neon"},music:"retro",voice:{g:"male",a:"young",w:["energetic","edgy","confident"]},fx:{p:"scan",grade:"saturate(1.2) contrast(1.08)",flick:0},cap:{c:"#fff",bg:"rgba(20,0,40,.7)"},intro:"glitch",
+  cam:{mode:"smart",spd:1.2,tp:"glitch",ts:"spin",tl:0.3,notes:"Fast smooth moves, glitch cuts, spin between scenes."}},
+ coldfilm:{n:"Cold documentary",e:"🧊",d:"Moody blue-grey archive look — tech & business stories",
+  art:"moody cinematic documentary photograph, cold blue-grey colour grade, soft haze, archival feel, offices, factories, founders and cities of India, subtle film grain, serious tone",
+  tone:"calm, intelligent and serious; the story behind the company or invention",
+  text:{f:F.pop,c:"#fff",bg:"rgba(10,20,30,.75)",acc:"#7dd3fc",box:"bar"},music:"calm",voice:{g:"male",a:"middle_aged",w:["calm","clear","narration","professional"]},fx:{p:"dust",grade:"saturate(0.65) contrast(1.05) hue-rotate(-12deg)",flick:0},cap:{c:"#fff",bg:"rgba(0,10,20,.6)"},intro:"trailer",
+  cam:{mode:"kenburns",spd:0.6,tp:"fade",ts:"blur",tl:0.5,notes:"Slow zooms, crossfades, blur between scenes."}},
+ warli:{n:"Warli tribal art",e:"⚪",d:"White stick-figure tribal paintings on earth-brown — village & nature tales",
+  art:"traditional Warli tribal painting, white stick figures of people and animals drawn with simple circles and triangles on an earthy terracotta-brown wall, dancing circles, trees, huts, minimal and rhythmic",
+  tone:"simple, warm and rhythmic like a village elder's tale",
+  text:{f:F.kalam,c:"#fff",bg:"#7a3b1d",acc:"#ffffff",box:"paper"},music:"folk",voice:{g:"female",a:"middle_aged",w:["warm","calm","storyteller"]},fx:{p:"dust",grade:"none",flick:0},cap:{c:"#fff",bg:"rgba(90,40,10,.7)"},intro:"stack",
+  cam:{mode:"pan",spd:0.6,tp:"slide",ts:"fade",tl:0.4,notes:"Gentle pans, slides, crossfades between scenes."}}
 };
 let CUSTOM={}; try{ CUSTOM=JSON.parse(localStorage.getItem("hdm7_custom")||"{}"); }catch(e){}
 const allStyles=()=>({...STYLES,...CUSTOM});
@@ -1299,24 +1384,70 @@ function drawTrans(g,W,H,type,p,pb,pc,cb,cc,filter){ const e=ease(p);
     case "slide": D(pb,pc,{x:-e}); D(cb,cc,{x:1-e}); break;
     case "whip": { const f=`blur(${Math.round(Math.sin(Math.PI*p)*18)}px)`; D(pb,pc,{x:-e,f}); D(cb,cc,{x:1-e,f}); break; }
     case "blur": D(pb,pc,{a:1-e,f:`blur(${Math.round(e*14)}px)`}); D(cb,cc,{a:e,f:`blur(${Math.round((1-e)*14)}px)`}); break;
+    case "glitch": { D(p<0.5?pb:cb,p<0.5?pc:cc); const k=Math.sin(Math.PI*p); for(let i=0;i<6;i++){ const y=Math.random()*H, h=H*(0.02+Math.random()*0.08); g.drawImage(g.canvas,0,y,W,h,(Math.random()-0.5)*W*0.12*k,y,W,h); } g.save(); g.globalCompositeOperation="screen"; g.fillStyle=`rgba(255,0,80,${0.18*k})`; g.fillRect(W*0.01*k,0,W,H); g.fillStyle=`rgba(0,220,255,${0.18*k})`; g.fillRect(-W*0.01*k,0,W,H); g.restore(); break; }
+    case "spin": { const r=(1-e)*0.5; D(pb,pc,{a:1-e,s:1+e*0.3}); g.save(); g.translate(W/2,H/2); g.rotate(-r); g.translate(-W/2,-H/2); D(cb,cc,{a:e,s:1.3-0.3*e}); g.restore(); break; }
+    case "wipe": D(pb,pc); g.save(); g.beginPath(); g.rect(0,0,W*e,H); g.clip(); D(cb,cc); g.restore(); g.fillStyle="rgba(255,255,255,.85)"; g.fillRect(W*e-3,0,6,H); break;
+    case "iris": D(pb,pc); g.save(); g.beginPath(); g.arc(W/2,H/2,Math.hypot(W,H)/2*e,0,Math.PI*2); g.clip(); D(cb,cc); g.restore(); break;
     default: D(cb,cc); } }
 function drawPic(g,bm,W,H,c,filter){ if(!bm) return; const iw=bm.videoWidth||bm.width, ih=bm.videoHeight||bm.height; if(!iw||!ih) return; const sc=Math.max(W/iw,H/ih)*c.s, w=iw*sc, h=ih*sc;
   g.save(); g.translate(W/2+c.x*W,H/2+c.y*H); if(c.r) g.rotate(c.r); if(filter&&filter!=="none") g.filter=filter; g.drawImage(bm,-w/2,-h/2,w,h); g.restore(); }
 /* living-picture particles */
-function makeParticles(kind,W,H){ const n=kind==="fog"?7:kind==="scan"||kind==="scratch"||kind==="paper"?0:kind==="none"?0:40; return Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:kind==="fog"?W*(0.25+Math.random()*0.3):1+Math.random()*(kind==="sparkle"?3:2.5),vx:(Math.random()-0.5)*(kind==="fog"?14:10),vy:kind==="chalk"?6+Math.random()*10:-(2+Math.random()*8),a:Math.random()*Math.PI*2})); }
+function makeParticles(kind,W,H){ const n=kind==="fog"?7:kind==="scan"||kind==="scratch"||kind==="paper"||kind==="vhs"?0:kind==="none"?0:kind==="stars"?70:40; return Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:kind==="fog"?W*(0.25+Math.random()*0.3):1+Math.random()*(kind==="sparkle"?3:2.5),vx:(Math.random()-0.5)*(kind==="fog"?14:10),vy:kind==="chalk"?6+Math.random()*10:-(2+Math.random()*8),a:Math.random()*Math.PI*2})); }
 let GRAIN=null;
 function drawParticles(g,P_,kind,W,H,dt,t){ if(kind==="none") return;
   if(kind==="paper"){ if(!GRAIN){ const c=document.createElement("canvas"); c.width=c.height=256; const x=c.getContext("2d"), im=x.createImageData(256,256); for(let i=0;i<im.data.length;i+=4){ const v=Math.random()*255|0; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255; } x.putImageData(im,0,0); GRAIN=c; }
     g.save(); g.globalAlpha=0.06; g.globalCompositeOperation="overlay"; g.fillStyle=g.createPattern(GRAIN,"repeat"); g.fillRect(0,0,W,H); g.restore(); return; }
+  if(kind==="vhs"){ g.save(); g.globalAlpha=0.1; g.fillStyle="#000"; for(let y=0;y<H;y+=4) g.fillRect(0,y,W,2);
+    const by=((t*0.13)%1.2-0.1)*H; g.globalAlpha=0.12; g.fillStyle="#fff"; g.fillRect(0,by,W,H*0.025);
+    if(Math.random()<0.06){ const y=Math.random()*H; g.globalAlpha=0.25; g.drawImage(g.canvas,0,y,W,H*0.03,(Math.random()-0.5)*W*0.03,y,W,H*0.03); }
+    g.globalAlpha=0.07; g.globalCompositeOperation="screen"; g.fillStyle="#3a7a5a"; g.fillRect(0,0,W,H); g.restore();
+    g.save(); g.font=`${Math.round(H*0.028)}px "Special Elite",monospace`; g.fillStyle="rgba(255,255,255,.75)"; g.textBaseline="top"; if(Math.floor(t*1.5)%2) g.fillText("● REC",W*0.05,H*0.04); g.fillText("PLAY ▶",W*0.8,H*0.04); g.restore(); return; }
   if(kind==="scan"){ g.save(); g.globalAlpha=0.08; g.fillStyle="#000"; for(let y=0;y<H;y+=4) g.fillRect(0,y,W,2); g.restore(); return; }
   if(kind==="scratch"){ g.save(); g.strokeStyle="rgba(255,250,230,.25)"; g.lineWidth=1.5; for(let i=0;i<3;i++){ if(Math.random()<0.5) continue; const x=Math.random()*W; g.beginPath(); g.moveTo(x,0); g.lineTo(x+Math.random()*6-3,H); g.stroke(); } g.restore(); return; }
   g.save();
   for(const p of P_){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.a+=dt; if(p.x<-p.r) p.x=W+p.r; if(p.x>W+p.r) p.x=-p.r; if(p.y<-p.r) p.y=H+p.r; if(p.y>H+p.r) p.y=-p.r;
     if(kind==="fog"){ const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); gr.addColorStop(0,"rgba(200,210,225,.10)"); gr.addColorStop(1,"rgba(200,210,225,0)"); g.fillStyle=gr; g.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2); }
+    else if(kind==="stars"){ g.globalAlpha=0.25+0.45*Math.abs(Math.sin(p.a*1.7+p.r)); g.fillStyle="#e8f0ff"; g.beginPath(); g.arc(p.x,p.y,p.r*0.8,0,Math.PI*2); g.fill(); p.x-=p.vx*dt*0.8; p.y-=p.vy*dt*0.9; }
+    else if(kind==="embers"){ g.globalAlpha=0.35+0.3*Math.sin(p.a*4); g.fillStyle=p.r>2?"#ffb347":"#ffe08a"; g.shadowColor="#ff8a00"; g.shadowBlur=8; g.beginPath(); g.arc(p.x+Math.sin(p.a*2)*6,p.y,p.r,0,Math.PI*2); g.fill(); g.shadowBlur=0; }
     else { g.globalAlpha=kind==="sparkle"?0.35+0.35*Math.sin(p.a*3):0.28; g.fillStyle=kind==="chalk"?"#fff":kind==="sparkle"?"#fff6c8":"#fff3dc"; g.beginPath(); g.arc(p.x,p.y,p.r,0,Math.PI*2); g.fill(); } }
   g.restore(); }
 function vignette(g,W,H,a=0.45){ const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75); gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(1,`rgba(0,0,0,${a})`); g.fillStyle=gr; g.fillRect(0,0,W,H); }
 /* on-screen text boxes in the style's design */
+/* ---------- big title intros for the newer styles (text is fully readable from the first frame) ---------- */
+function introLines(g,text,font,maxW){ g.font=font; const ws=text.split(/\s+/).filter(Boolean), L=[]; let cur="";
+  ws.forEach(w=>{ const t=cur?cur+" "+w:w; if(cur&&g.measureText(t).width>maxW){ L.push(cur); cur=w; } else cur=t; }); if(cur) L.push(cur); return L; }
+function drawIntro(g,kind,text,tt,W,H,U,T,V){
+  const cy=H*0.46, maxW=W*0.86; let size=Math.round((V?132:124)*U), L;
+  const fam=kind==="trailer"?F.cinzel:kind==="glitch"?F.bebas:kind==="stack"?F.archivo:F.anton, wt=kind==="trailer"?900:400;
+  for(let k=0;k<8;k++){ L=introLines(g,text,`${wt} ${size}px ${fam}`,maxW); if(L.length<=(V?5:3)&&Math.max(...L.map(l=>g.measureText(l).width))<=maxW) break; size=Math.round(size*0.88); }
+  const lh=size*(kind==="trailer"?1.2:1.04), top=cy-(L.length-1)*lh/2; g.textAlign="center"; g.textBaseline="middle"; g.lineJoin="round";
+  if(kind==="slam"){
+    const k=clamp(tt/0.45), sc=1+0.35*Math.pow(1-k,3)*Math.cos(k*9), sh=tt<0.5?(1-tt/0.5)*size*0.06:0;
+    g.save(); g.translate(W/2+(Math.random()-0.5)*sh,cy+(Math.random()-0.5)*sh); g.scale(sc,sc); g.translate(-W/2,-cy);
+    L.forEach((ln,i)=>{ const y=top+i*lh; g.font=`400 ${size}px ${fam}`; const w=g.measureText(ln).width;
+      if(i===0){ g.save(); g.fillStyle=T.bg&&!/rgba/.test(T.bg)?T.bg:T.acc; g.translate(W/2,y); g.rotate(-0.03); g.fillRect(-w/2-size*0.12,-size*0.5,w+size*0.24,size*0.98); g.restore(); }
+      g.lineWidth=size*0.12; g.strokeStyle="#000"; g.shadowColor="rgba(0,0,0,.8)"; g.shadowBlur=size*0.2; g.strokeText(ln,W/2,y); g.shadowBlur=0; g.fillStyle="#fff"; g.fillText(ln,W/2,y); });
+    g.restore(); if(tt<0.25){ g.fillStyle=`rgba(255,255,255,${0.4*(1-tt/0.25)})`; g.fillRect(0,0,W,H); } return; }
+  if(kind==="trailer"){
+    const k=clamp(tt/1.6), sp=Math.round(size*0.25*(1-k*k)); try{ g.letterSpacing=sp+"px"; }catch(e){}
+    g.font=`900 ${size}px ${fam}`; const gold=g.createLinearGradient(0,top-size*0.6,0,top+(L.length-1)*lh+size*0.6); gold.addColorStop(0,"#fffbe8"); gold.addColorStop(0.45,T.acc||"#f6c66a"); gold.addColorStop(0.55,"#7a4d12"); gold.addColorStop(1,"#ffe9b0");
+    g.save(); const s2=1.06-0.06*k; g.translate(W/2,cy); g.scale(s2,s2); g.translate(-W/2,-cy);
+    g.shadowColor="rgba(0,0,0,.9)"; g.shadowBlur=size*0.35; g.fillStyle=gold; L.forEach((ln,i)=>g.fillText(ln,W/2,top+i*lh)); g.shadowBlur=0;
+    const sw=clamp((tt-0.6)/1.2); if(sw>0&&sw<1){ const x=-W*0.3+W*1.6*sw, sg=g.createLinearGradient(x-W*0.1,0,x+W*0.1,H*0.25); sg.addColorStop(0,"rgba(255,255,255,0)"); sg.addColorStop(0.5,"rgba(255,255,255,.9)"); sg.addColorStop(1,"rgba(255,255,255,0)"); g.globalCompositeOperation="source-atop"; g.fillStyle=sg; L.forEach((ln,i)=>g.fillText(ln,W/2,top+i*lh)); g.globalCompositeOperation="source-over"; }
+    g.restore(); try{ g.letterSpacing="0px"; }catch(e){}
+    const ul=W*0.3*clamp((tt-0.3)/0.8), ug=g.createLinearGradient(W/2-ul/2,0,W/2+ul/2,0); ug.addColorStop(0,"rgba(0,0,0,0)"); ug.addColorStop(0.5,T.acc||"#f6c66a"); ug.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=ug; g.fillRect(W/2-ul/2,top+(L.length-1)*lh+size*0.75,ul,Math.max(2,3*U));
+    g.save(); g.globalCompositeOperation="screen"; for(let q=0;q<36;q++){ const px=((Math.sin(q*12.989)*43758.5)%1+1)%1, py=((Math.sin(q*78.233)*12345.6)%1+1)%1, life=(tt*0.25+py)%1; g.globalAlpha=0.7*Math.sin(Math.PI*life); g.fillStyle=q%3?(T.acc||"#f6c66a"):"#fff6d8"; g.beginPath(); g.arc(W*px,H*(0.85-0.7*life),(1+q%4)*U*1.4,0,7); g.fill(); } g.restore(); return; }
+  if(kind==="glitch"){
+    const k=tt<1.2?1-tt/1.2:0.15*(Math.random()<0.08?1:0), off=size*0.06*k*(Math.random()<0.5?1:-1);
+    g.font=`400 ${size}px ${fam}`; g.save(); g.globalCompositeOperation="screen";
+    [["#ff2050",off],["#20e0ff",-off]].forEach(([c,o])=>{ g.fillStyle=c; L.forEach((ln,i)=>g.fillText(ln,W/2+o,top+i*lh)); }); g.restore();
+    g.fillStyle="#fff"; g.shadowColor=T.acc||"#22d3ee"; g.shadowBlur=size*0.3*(0.6+0.4*Math.sin(tt*20)); L.forEach((ln,i)=>g.fillText(ln,W/2,top+i*lh)); g.shadowBlur=0;
+    if(k>0.05){ for(let i=0;i<4;i++){ const y=top-size*0.6+Math.random()*(lh*L.length+size*0.2), h=size*0.12; g.drawImage(g.canvas,0,y,W,h,(Math.random()-0.5)*size*0.5*k,y,W,h); } } return; }
+  /* stack: each line on its own coloured strip, slides in quickly but starts already visible */
+  const solid=T.bg&&!/rgba/.test(T.bg)?T.bg:T.acc, lum=c=>{ const m=/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(c||""); if(!m) return 0.5; let h=m[1]; if(h.length===3) h=h.split("").map(x=>x+x).join(""); const n=parseInt(h,16); return ((n>>16&255)*0.299+(n>>8&255)*0.587+(n&255)*0.114)/255; };
+  L.forEach((ln,i)=>{ const y=top+i*lh, d=clamp((tt-i*0.12)/0.4), x=W/2+(1-ease(d))*(i%2?1:-1)*W*0.06; g.font=`400 ${size}px ${fam}`; const w=g.measureText(ln).width, bg=i%2?"#ffffff":solid;
+    g.save(); g.translate(x,y); g.rotate(i%2?0.02:-0.02); g.fillStyle=bg; g.shadowColor="rgba(0,0,0,.5)"; g.shadowBlur=size*0.2; g.fillRect(-w/2-size*0.18,-size*0.52,w+size*0.36,size*1.0); g.shadowBlur=0;
+    g.fillStyle=lum(bg)>0.55?"#111":"#fff"; g.fillText(ln,0,size*0.02); g.restore(); }); }
 function textBox(g,text,x,y,size,T,u,align="left"){ if(!text) return; const a=easeBack(u*1.6), fade=clamp(u*4);
   g.save(); g.font=`${T.f===F.pixel?"":"700 "}${T.f===F.pixel?Math.round(size*0.62):size}px ${T.f}`; g.textBaseline="middle"; g.textAlign="left";
   const w=g.measureText(text).width, pad=size*0.45, bw=w+pad*2, bh=size*1.45, bx=align==="center"?x-bw/2:x;
@@ -1516,7 +1647,8 @@ async function renderVideo(PREV){
     if(FX.bars&&P.format!=="9:16"){ g.fillStyle="#000"; g.fillRect(0,0,W,H*0.06); g.fillRect(0,H*0.94,W,H*0.06); }
     /* title: fully visible on the very first frame (good thumbnail), fades out */
     if(TITLE_ON&&tt<5.2&&M.screen_title){ const out=clamp((5.2-tt)/0.5); g.save(); g.globalAlpha=out; const gr=g.createLinearGradient(0,H*0.25,0,H*0.75); gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(0.5,"rgba(0,0,0,.5)"); gr.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gr; g.fillRect(0,H*0.25,W,H*0.5); g.restore();
-      g.save(); g.globalAlpha=out; textBox(g,M.screen_title.toUpperCase(),W/2,H*0.46,Math.round((P.format==="9:16"?70:92)*U),T,1,"center"); if(M.screen_sub){ g.font=`600 ${Math.round(40*U)}px ${F.pop}`; g.textAlign="center"; g.fillStyle="#fff"; g.shadowColor="#000"; g.shadowBlur=12; g.fillText(M.screen_sub,W/2,H*0.46+110*U); } g.restore(); }
+      if(S.intro){ g.save(); g.globalAlpha=out; try{ drawIntro(g,S.intro,M.screen_title.toUpperCase(),tt,W,H,U,T,P.format==="9:16"); }catch(e){} g.restore(); g.save(); g.globalAlpha=out; if(M.screen_sub){ g.font=`600 ${Math.round(40*U)}px ${F.pop}`; g.textAlign="center"; g.fillStyle="#fff"; g.shadowColor="#000"; g.shadowBlur=12; g.fillText(M.screen_sub,W/2,H*0.46+(P.format==="9:16"?190:150)*U); } g.restore(); } else {
+      g.save(); g.globalAlpha=out; textBox(g,M.screen_title.toUpperCase(),W/2,H*0.46,Math.round((P.format==="9:16"?70:92)*U),T,1,"center"); if(M.screen_sub){ g.font=`600 ${Math.round(40*U)}px ${F.pop}`; g.textAlign="center"; g.fillStyle="#fff"; g.shadowColor="#000"; g.shadowBlur=12; g.fillText(M.screen_sub,W/2,H*0.46+110*U); } g.restore(); } }
     const s=cur.s, fs0=Math.max(s._onA||s._st,TITLE_ON&&M.screen_title?5.2:0); if(ON_TXT&&s.on&&s.k!=="none"&&tt>=fs0&&tt<s._end-0.12){ try{ drawKinetic(g,TXA==="auto"?textKind(s):TXA,s.on,tt-fs0,s._end-0.12-tt,W,H,U,T,P.format==="9:16"); }catch(e){} }
     const cp=(s._caps||[]).find(c=>tt>=c.a&&tt<c.b);
     if(cp&&tt<BODY){ const C=S.cap||{c:"#fff",bg:"rgba(0,0,0,.6)"}, fs=Math.round((CAPS==="hi"?58:50)*U); g.save(); g.font=`700 ${fs}px ${CAPS==="hi"?F.hind:F.pop}`; g.textBaseline="middle"; g.textAlign="left";
@@ -1656,13 +1788,13 @@ Return ONLY JSON in simple English:
 "text_font":"closest of: marker, bang, baloo, pop, teko, kalam, rozha, pixel, type",
 "text_colour":"#hex main box colour","accent_colour":"#hex accent colour",
 "music":"closest of: calm, curious, playful, epic, mystery, retro, folk",
-"particles":"closest of: none, dust, sparkle, fog, chalk, scan, scratch",
+"particles":"closest of: none, dust, sparkle, fog, chalk, scan, scratch, vhs, stars, embers",
 "emoji":"one emoji for this style",
-"camera":"closest of: kenburns (slow zoom in/out), pan (slow sideways moves), smart (moves change with the story), mixed, static (no movement)","camera_speed":"slow, normal or fast","camera_notes":"one sentence: exactly how the camera moves on pictures (direction, speed, how long, any shake or zoom punches)","between_pictures":"closest of: cut, fade, zoom, slide, whip, flash, dip, blur","between_scenes":"closest of: cut, fade, zoom, slide, whip, flash, dip, blur","transition_secs":0.3,"transition_notes":"one sentence: how pictures and scenes change"}
+"camera":"closest of: kenburns (slow zoom in/out), pan (slow sideways moves), smart (moves change with the story), mixed, static (no movement)","camera_speed":"slow, normal or fast","camera_notes":"one sentence: exactly how the camera moves on pictures (direction, speed, how long, any shake or zoom punches)","between_pictures":"closest of: cut, fade, zoom, slide, whip, flash, dip, blur, glitch, spin, wipe, iris","between_scenes":"closest of: cut, fade, zoom, slide, whip, flash, dip, blur, glitch, spin, wipe, iris","transition_secs":0.3,"transition_notes":"one sentence: how pictures and scenes change"}
 Watch the motion carefully: count cuts, check whether pictures zoom, pan or stay still, and how one picture changes to the next.`;
 const CAM_PROMPT=`Watch this video and analyse ONLY its camera movement on pictures/shots and its transitions. Watch the motion carefully: count the cuts, check whether shots zoom, pan or stay still, at what speed, and how one shot changes to the next.
-Return ONLY JSON: {"camera":"closest of: kenburns (slow zoom in/out), pan (slow sideways moves), smart (moves change with the story), mixed, static (no movement)","camera_speed":"slow, normal or fast","camera_notes":"one sentence: exactly how the camera moves on pictures (direction, speed, how long, any shake or zoom punches)","between_pictures":"closest of: cut, fade, zoom, slide, whip, flash, dip, blur","between_scenes":"closest of: cut, fade, zoom, slide, whip, flash, dip, blur","transition_secs":0.3,"transition_notes":"one sentence: how pictures and scenes change","seconds_per_picture":2.0}`;
-function camFromJSON(g){ const T=["cut","fade","zoom","slide","whip","flash","dip","blur"], M=["kenburns","pan","smart","mixed","static"];
+Return ONLY JSON: {"camera":"closest of: kenburns (slow zoom in/out), pan (slow sideways moves), smart (moves change with the story), mixed, static (no movement)","camera_speed":"slow, normal or fast","camera_notes":"one sentence: exactly how the camera moves on pictures (direction, speed, how long, any shake or zoom punches)","between_pictures":"closest of: cut, fade, zoom, slide, whip, flash, dip, blur, glitch, spin, wipe, iris","between_scenes":"closest of: cut, fade, zoom, slide, whip, flash, dip, blur, glitch, spin, wipe, iris","transition_secs":0.3,"transition_notes":"one sentence: how pictures and scenes change","seconds_per_picture":2.0}`;
+function camFromJSON(g){ const T=["cut","fade","zoom","slide","whip","flash","dip","blur","glitch","spin","wipe","iris"], M=["kenburns","pan","smart","mixed","static"];
   return {mode:M.includes(g.camera)?g.camera:"kenburns",spd:/slow/i.test(g.camera_speed)?0.5:/fast/i.test(g.camera_speed)?1.7:1,tp:T.includes(g.between_pictures)?g.between_pictures:"cut",ts:T.includes(g.between_scenes)?g.between_scenes:"fade",tl:clamp(+g.transition_secs||0.35,0.15,0.8),notes:[g.camera_notes,g.transition_notes].filter(Boolean).join(" "),spp:+g.seconds_per_picture||0}; }
 function applyCam(c,src){ if(!c) return;
   $("camMode").value=c.mode; $("trPic").value=c.tp; $("trScene").value=c.ts;
@@ -1725,7 +1857,7 @@ async function learnStyle(){
     CUSTOM[k]={n:name,e:g.emoji||"⭐",d:g.summary||"Learned from your videos",art:g.art,tone:g.tone||"",guide:`Hook: ${g.hook||""}. Structure: ${(g.structure||[]).join(" → ")}.`,
       text:{f:fontMap[g.text_font]||F.pop,c:light?"#111":"#fff",bg:hex(g.text_colour)||"#e53935",acc:hex(g.accent_colour)||"#ffd400",box:["paper","bar","pill","comic","stamp","scroll","neon","pixel","chalk"].includes(g.text_style)?g.text_style:"bar"},
       music:MUSIC[g.music]?g.music:"calm",voice:{g:/female/i.test(g.voice_gender)?"female":"male",a:["young","middle_aged","old"].includes(g.voice_age)?g.voice_age:"middle_aged",w:(g.voice_words||["clear"]).map(x=>String(x).toLowerCase())},
-      fx:{p:["none","dust","sparkle","fog","chalk","scan","scratch"].includes(g.particles)?g.particles:"dust",grade:"none",flick:0},cap:{c:"#fff",bg:"rgba(0,0,0,.6)"},pe:+g.seconds_per_picture||2,cam:camFromJSON(g),refs:frames.length,checks};
+      fx:{p:["none","dust","sparkle","fog","chalk","scan","scratch","vhs","stars","embers"].includes(g.particles)?g.particles:"dust",grade:"none",flick:0},cap:{c:"#fff",bg:"rgba(0,0,0,.6)"},pe:+g.seconds_per_picture||2,cam:camFromJSON(g),refs:frames.length,checks};
     for(const [i,f] of frames.entries()) await DB.put(`ref_${k}_${i}`,f); delete REF_CACHE[k];
     store("hdm7_custom",JSON.stringify(CUSTOM)); pickStyle(k); drawStyleList();
     box.innerHTML=`<div class="info"><b>${esc(CUSTOM[k].e)} ${esc(name)}</b> saved and selected.<br>${esc(g.summary||"")}<br><br>🖼️ ${esc(g.art)}<br>⏱️ New picture every ~${(+g.seconds_per_picture||2).toFixed(1)} s in the originals.${frames.length?`<br>🎯 Exact copy: <b>${frames.length} reference frames</b> saved — every new picture will be checked against them.<div class="strip">${frames.map(f=>`<img src="${URL.createObjectURL(f)}">`).join("")}</div>`:""}<br>🎥 ${esc(CUSTOM[k].cam.notes||"")} → set in 🎬 Make → 🎥 Camera &amp; transitions (you can edit it).</div>`;
