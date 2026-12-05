@@ -38,11 +38,3 @@ Every push to `main` builds the APK in GitHub Actions → download **HindiDocMak
 Let GitHub make the AI clips while your phone is locked. The bot lives in a separate repo, **doc-video-bot** (see its README for the 10-minute setup).
 Then in the app: ⚙️ Settings → ☁️ Cloud video bot → GitHub token + repo → tap **☁️ Send to cloud bot**, later **⬇️ Get clips**.
 **🆓 v5.4:** pick "My own model — Kaggle free GPU" as the bot engine to make clips at ₹0 with open-source LTX-Video or Wan 2.2.
-
-
-## ➕ More visual options (v6.19)
-Same app as v6.15 — only extra choices were added to the menus you already have:
-- **🎨 Picture theme:** 15 more (dark minimal, tech blue, paper collage, old map, doodle, cartoon cutout, eerie CGI, red-black mystery, divine mythology, Indian miniature, retro Bollywood poster, cosmic science, noir, dark infographic, VHS).
-- **🎨 Look / filter:** 7 more colours.
-- **🎬 Title animation:** 6 more high-impact intros with bundled fonts (thumbnail slam, epic trailer gold, picture inside letters, split slash, 3D pop, kinetic stack).
-- **Quick preset:** "📺 Famous channel styles" at the bottom (LEMMiNO, ColdFusion, Vox, Epic History, OverSimplified, Zem TV, Project Shivoham, Kurzgesagt, Dhruv Rathee-style and more).

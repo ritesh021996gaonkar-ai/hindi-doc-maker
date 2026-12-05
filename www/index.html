@@ -7,11 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Hind:wght@500;600;700&family=Rozha+One&family=Teko:wght@600;700&family=Yatra+One&family=Kalam:wght@700&family=Eczar:wght@700&family=Poppins:wght@600;800&family=Martel:wght@800&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:"Anton";src:url(fonts/anton-latin-400-normal.woff2) format("woff2");font-weight:100 900;font-display:block}
-@font-face{font-family:"Bebas Neue";src:url(fonts/bebas-neue-latin-400-normal.woff2) format("woff2");font-weight:100 900;font-display:block}
-@font-face{font-family:"Archivo Black";src:url(fonts/archivo-black-latin-400-normal.woff2) format("woff2");font-weight:100 900;font-display:block}
-@font-face{font-family:"Bungee";src:url(fonts/bungee-latin-400-normal.woff2) format("woff2");font-weight:100 900;font-display:block}
-@font-face{font-family:"Cinzel";src:url(fonts/cinzel-latin-900-normal.woff2) format("woff2");font-weight:100 900;font-display:block}
 :root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--text:#e8eaf0;--muted:#9aa3b2;--acc:#ff8a3d;--ok:#3ecf8e;--bad:#ff5d5d;--blue:#5b9dff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Noto Sans Devanagari",sans-serif;font-size:15px;padding:env(safe-area-inset-top) 0 40px}
@@ -50,7 +45,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.20</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v6.15</span></header>
 <main>
 
 <details class="card" id="setBox">
@@ -80,18 +75,18 @@ details summary{cursor:pointer;font-weight:700}
 <select id="picTheme" onchange="setTheme(this.value,1)"></select>
 <p class="muted" id="themeDesc"></p>
 <label>Picture engine</label>
-<select id="imgEngine"><option value="cloudflare">Cloudflare FLUX — FREE (fast)</option><option value="openai">ChatGPT images API (≈ ₹3.5 each)</option><option value="chatgptapp">ChatGPT app — FREE (copy prompt &amp; import)</option><option value="gemini">Google Gemini (paid)</option></select>
+<select id="imgEngine"><option value="cloudflare">Cloudflare FLUX — FREE (fast)</option><option value="horde">AI Horde — FREE realistic (slower, unlimited)</option><option value="openai">ChatGPT images API (≈ ₹3.5 each)</option><option value="chatgptapp">ChatGPT app — FREE (copy prompt &amp; import)</option><option value="gemini">Google Gemini (paid)</option></select>
 <div id="oaImgBox"><label>Uses the OpenAI key from ✍️ Script writer (set engine there once or paste below)</label>
  <input id="oaKey2" type="password" placeholder="sk-... (same OpenAI key)" oninput="$('oaKey').value=this.value">
  <div class="row"><div><label>Quality</label><select id="oaImgQ"><option value="low">Low (≈ ₹0.5)</option><option value="medium" selected>Medium (≈ ₹3.5)</option><option value="high">High (≈ ₹15)</option></select></div><div><label>Model</label><input id="oaImgModel" value="gpt-image-2"></div></div></div>
 <div id="cfModelBox"><label>Cloudflare picture model (all free — share 10,000 credits/day)</label>
  <select id="cfImgModel"><option value="klein">FLUX.2 klein — realistic, ~100/day (recommended)</option><option value="flux2dev">FLUX.2 dev — most realistic, ~20/day</option><option value="lucid">Leonardo Lucid Origin — photo-real, ~5/day</option><option value="schnell">FLUX.1 schnell — fast, ~170/day</option></select>
  <p class="muted">If the daily limit runs out, it automatically falls back to the next model.</p></div>
-<div id="hordeBox" style="display:none!important"><label>AI Horde model</label>
+<div id="hordeBox"><label>AI Horde model</label>
  <select id="hordeModel"><option value="Juggernaut XL|RealVisXL|AlbedoBase XL (SDXL)">Realistic SDXL (Juggernaut / RealVis)</option><option value="Flux.1-Schnell fp8 (Compact)|AlbedoBase XL (SDXL)">FLUX schnell</option><option value="AlbedoBase XL (SDXL)|Juggernaut XL">AlbedoBase XL (all-round)</option></select>
  <label>AI Horde key (optional — free at aihorde.net/register, makes it faster)</label><input id="hordeKey" type="password" placeholder="leave empty to use anonymous">
  <p class="muted">Free volunteer GPUs. Each picture takes ~30 s – 3 min. No daily limit.</p></div>
-<input type="checkbox" id="hordeAuto" style="display:none">
+<div class="chk"><input type="checkbox" id="hordeAuto" checked><label for="hordeAuto">🔁 When Cloudflare's free limit runs out, continue with AI Horde automatically</label></div>
 <div class="chk"><input type="checkbox" id="realism" checked><label for="realism">📷 Extra photo-realism (adds camera &amp; lighting details to every picture)</label></div>
 <div id="cfBox">
  <label>Cloudflare Account ID — dash.cloudflare.com → Workers AI</label><input id="cfAcct" placeholder="32-character ID">
@@ -281,7 +276,7 @@ details summary{cursor:pointer;font-weight:700}
  <div><label>Channel name</label><input id="channel" placeholder="e.g. MinuteVerse"></div>
 </div>
 <div class="row">
- <div><label>🎨 Look / filter</label><select id="look"><option value="warm">Cinematic teal-orange</option><option value="golden">Golden hour</option><option value="mystery">Dark mystery</option><option value="vintage">Vintage film</option><option value="bleach">Gritty (bleach bypass)</option><option value="neon">Neon night</option><option value="bw">Black &amp; white</option><option value="coldblue">Cold blue tech</option><option value="crimson">Crimson dark</option><option value="sepia">Sepia old print</option><option value="retro">Retro 70s warm</option><option value="vhs">VHS tape</option><option value="divine">Divine gold &amp; blue</option><option value="pastel">Soft pastel</option><option value="natural">Natural</option></select></div>
+ <div><label>🎨 Look / filter</label><select id="look"><option value="warm">Cinematic teal-orange</option><option value="golden">Golden hour</option><option value="mystery">Dark mystery</option><option value="vintage">Vintage film</option><option value="bleach">Gritty (bleach bypass)</option><option value="neon">Neon night</option><option value="bw">Black &amp; white</option><option value="natural">Natural</option></select></div>
  <div><label>🔀 Transitions</label><select id="trans"><option value="mood">🎯 Match the voiceover mood (auto)</option><option value="story">Story mix — cuts + push (SR PAY style)</option><option value="mix">Mixed (auto variety)</option><option value="push">Push / slide</option><option value="cut">Hard cut</option><option value="zoom">Zoom punch</option><option value="whip">Whip pan</option><option value="flash">Flash</option><option value="glitch">Glitch</option><option value="fade">Smooth fade</option><option value="dip">Dip to black</option><option value="blur">Blur</option><option value="spin">Spin</option><option value="zoomout">Zoom out</option><option value="slideup">Slide up</option><option value="wipe">Wipe</option><option value="iris">Circle reveal</option><option value="blinds">Blinds</option><option value="doors">Doors open</option><option value="pixel">Pixelate</option><option value="shakecut">Shake cut</option></select></div>
 </div>
 <div class="row">
@@ -366,21 +361,6 @@ const THEMES={
  vintage:{l:"📼 Vintage old photo",d:"Faded old photograph from the past — 1940s–80s stories",art:0,s:"vintage old film photograph, faded colors, heavy film grain, soft focus, period-accurate clothing and objects"},
  clay:{l:"🧱 Claymation",d:"Handmade clay figures on tiny sets — fun and unique",art:1,s:"stop-motion claymation style, handmade clay figures with fingerprints texture, miniature handcrafted sets, soft studio lighting"},
  flat:{l:"📊 Flat explainer",d:"Clean simple graphics — science, tech and news explainers",art:1,s:"clean flat vector illustration, minimal shapes, bold colors, simple background, modern explainer style"},
- darkmin:{l:"🌑 Dark minimal mystery",d:"Deep blacks, one light source, lots of empty space — calm, serious mysteries",art:0,s:"dark moody minimalist documentary still, deep blacks, single dramatic light source, muted desaturated colors, lots of negative space, quiet mysterious atmosphere, clean composition"},
- techblue:{l:"💠 Tech blue",d:"Sleek, glossy, cool-blue technology look — tech, business, future",art:0,s:"sleek futuristic technology photograph, cool blue and cyan lighting, glossy reflections, clean dark background, high-tech product and city shots, cinematic"},
- collage:{l:"✂️ Paper collage",d:"Cut-out photos, torn paper, red marker circles — smart explainers",art:1,s:"mixed-media paper cutout collage, vintage archival photo cutouts, torn paper edges, halftone print texture, hand-drawn red marker circles and arrows, beige paper background, editorial explainer design"},
- map:{l:"🗺️ Old map atlas",d:"Parchment maps, armies as arrows — history, wars, empires",art:1,s:"antique hand-painted atlas illustration style on aged parchment, top-down maps of regions with hand-drawn terrain, rivers and mountains, armies shown as coloured blocks and arrows, ink and watercolor, historical"},
- doodle:{l:"✏️ Doodle sketch",d:"Funny hand-drawn marker doodles on white paper — light, fun history",art:1,s:"simple hand-drawn doodle sketch, black marker line art on white paper, minimal flat color accents, funny expressive simple characters, whiteboard explainer style"},
- cutout:{l:"🎭 Cartoon cutout",d:"Flat cartoon cut-out characters with big eyes — funny history",art:1,s:"flat 2D cartoon cutout style, simple rounded characters with big expressive eyes, bold outlines, flat bright colors, simple painted background, humorous storytelling"},
- eerie:{l:"🌌 Eerie CGI mystery",d:"Hyper-detailed moonlit 3D scenes with fog — unexplained mysteries",art:1,s:"hyper-detailed realistic CGI render, eerie unexplained mystery scene, cold teal and blue moonlight, volumetric fog, tiny lone figure for scale, haunting cinematic atmosphere"},
- redmystery:{l:"🔴 Red-black mystery",d:"High-contrast dark photos with red accents — Hindi mystery channels",art:0,s:"realistic dramatic photograph, dark background, high contrast, deep red and black color accents, mysterious evidence-style documentary look, cinematic"},
- divine:{l:"🕉️ Divine mythology art",d:"Glowing gods, golden aura, celestial light — Hindu gods & legends",art:1,s:"divine Hindu mythology digital painting, glowing golden aura, celestial light rays, ornate traditional jewelry and clothing, epic scale, rich saffron, gold and deep blue colors, majestic and devotional"},
- miniature:{l:"🪷 Indian miniature",d:"Mughal & Rajput miniature painting — kings, courts, old India",art:1,s:"traditional Indian Mughal and Rajput miniature painting, flat perspective, intricate patterns, fine brushwork, gold leaf details, natural mineral pigments, decorative border"},
- bolly:{l:"🎞️ Retro Bollywood poster",d:"Hand-painted 70s film-poster art — Bollywood stories",art:1,s:"hand-painted 1970s Indian movie poster art, bold saturated colors, dramatic expressive faces, painterly brush strokes, vintage print texture, no text, no letters"},
- cosmic:{l:"🪐 Cosmic flat science",d:"Glowing neon vector art on dark blue — space & science",art:1,s:"vibrant flat vector illustration, glowing neon colors on a deep dark blue background, soft gradients, cute simplified shapes, space and science theme, clean modern explainer art"},
- noir:{l:"🖤 Noir crime",d:"Black & white, hard shadows, smoke — old crime cases",art:0,s:"black and white film noir photograph, hard shadows, light through window blinds, smoke, 1950s detective atmosphere, high contrast"},
- infographic:{l:"📈 Dark infographic",d:"Clean icons, charts and maps on navy — news & facts explainers",art:1,s:"clean modern infographic illustration, dark navy background, bold icons, simple charts and maps, one highlighted key element, professional news explainer graphic, no text, no numbers"},
- vhs:{l:"📼 VHS found footage",d:"Grainy 90s camcorder frames — creepy real-feel horror",art:0,s:"grainy 1990s VHS camcorder still, low light, washed-out colors, slight motion blur, found footage horror, unsettling ordinary place"},
  custom:{l:"✏️ Custom",d:"Uses your own text in Settings → Advanced → Picture style",art:-1,s:""}};
 function packDesc(){ const P=textPack(); if($("packInfo")) $("packInfo").textContent=`Title: ${TITLE_STYLES[P.title]||P.title} · On-screen text: ${FACT_STYLES[P.fact]||P.fact}`; try{ saveSettings(true); }catch(e){} }
 function themeArt(){ const t=THEMES[$("picTheme").value]; return t&&t.art!==-1?!!t.art:/cartoon|2D|animation|illustration|anime|clay|painting|comic|vector/i.test($("imgStyle").value); }
@@ -403,7 +383,6 @@ const vl=()=>($("vlang")&&$("vlang").value)||"hi", VL=()=>LANGS[vl()]||LANGS.hi;
 function langUI(){ const hi=vl()==="hi"; if($("lang")) $("lang").disabled=!hi&&vl()!=="hi"?false:false; saveSettings(true); if(S.scenes.length) drawScenes();
   if(!hi&&$("voiceEngine").value==="eleven"&&$("elModel").value==="eleven_multilingual_v2"&&!EL_V2.has(vl())) status(`🗣️ ${VL().n}: ElevenLabs will use Eleven v3 automatically (needed for ${VL().n}). Pick a ${VL().n} voice from ElevenLabs' Voice Library for best results.`);
   else status(`🗣️ Video language: ${VL().n}`); }
-const DF={anton:'"Anton","Teko","Hind","Noto Sans Devanagari",sans-serif',bebas:'"Bebas Neue","Teko","Hind","Noto Sans Devanagari",sans-serif',cinzel:'"Cinzel","Rozha One","Noto Serif Devanagari",serif',bungee:'"Bungee","Baloo 2","Noto Sans Devanagari",sans-serif',archivo:'"Archivo Black","Poppins","Noto Sans Devanagari",sans-serif'};
 const F={rozha:'"Rozha One","Noto Serif Devanagari",serif',hind:'"Hind","Noto Sans Devanagari",sans-serif',baloo:'"Baloo 2","Hind","Noto Sans Devanagari",sans-serif',teko:'"Teko","Hind",sans-serif',yatra:'"Yatra One","Eczar",serif',kalam:'"Kalam","Hind",cursive',eczar:'"Eczar","Rozha One",serif',pop:'"Poppins","Hind",sans-serif',martel:'"Martel","Eczar",serif'};
 const TEXTPACKS={
  cinematic:{n:"🎬 Cinematic gold",tf:F.eczar,tw:700,uf:F.hind,title:"zoomblur",fact:"bar",acc:"#f6c66a",hl:"#ffd166"},
@@ -419,23 +398,8 @@ const TEXTPACKS={
  clay:{n:"🧱 Clay playful",tf:F.baloo,tw:800,uf:F.baloo,title:"bounce",fact:"cartoon",acc:"#ff8a3d",hl:"#ffe14d"},
  flat:{n:"📊 Clean explainer",tf:F.pop,tw:800,uf:F.pop,title:"minimal",fact:"minimal",acc:"#00c2a8",hl:"#00e5c3"},
  crime:{n:"🕵️ Crime case file",tf:F.teko,tw:700,uf:F.hind,title:"stamp",fact:"stamp",acc:"#e53935",hl:"#ffd400"},
- news:{n:"📰 Breaking news",tf:F.pop,tw:800,uf:F.pop,title:"news",fact:"news",acc:"#e53935",hl:"#ffd400"},
- darkmin:{n:"🌑 Quiet minimal",tf:F.pop,tw:600,uf:F.hind,title:"mask",fact:"minimal",acc:"#e8e8e8",hl:"#ffffff"},
- techblue:{n:"💠 Tech cyan",tf:F.teko,tw:700,uf:F.pop,title:"slash",fact:"neon",acc:"#22d3ee",hl:"#67e8f9"},
- collage:{n:"✂️ Editorial red",tf:F.pop,tw:800,uf:F.pop,title:"slash",fact:"underline",acc:"#e63946",hl:"#ffd166"},
- map:{n:"🗺️ Atlas ink",tf:F.rozha,tw:400,uf:F.martel,title:"trailer",fact:"scroll",acc:"#b5651d",hl:"#ffcc80"},
- doodle:{n:"✏️ Marker doodle",tf:F.kalam,tw:700,uf:F.kalam,title:"handwrite",fact:"handwritten",acc:"#ff5252",hl:"#ffeb3b"},
- cutout:{n:"🎭 Cartoon history",tf:F.baloo,tw:800,uf:F.baloo,title:"extrude",fact:"comic",acc:"#ffca28",hl:"#ffe14d"},
- eerie:{n:"🌌 Eerie whisper",tf:F.eczar,tw:700,uf:F.hind,title:"mask",fact:"typewriter",acc:"#8fd3e8",hl:"#b8f0ff"},
- redmystery:{n:"🔴 Red alert",tf:F.teko,tw:700,uf:F.hind,title:"impact",fact:"stamp",acc:"#ff1f3d",hl:"#ffd400"},
- divine:{n:"🕉️ Divine gold",tf:F.yatra,tw:400,uf:F.martel,title:"trailer",fact:"scroll",acc:"#ffb300",hl:"#ffd54f"},
- miniature:{n:"🪷 Royal miniature",tf:F.rozha,tw:400,uf:F.martel,title:"gold",fact:"scroll",acc:"#c62828",hl:"#ffd166"},
- bolly:{n:"🎞️ Filmy masala",tf:F.baloo,tw:800,uf:F.baloo,title:"extrude",fact:"pop",acc:"#ff3d00",hl:"#ffea00"},
- cosmic:{n:"🪐 Cosmic neon",tf:F.pop,tw:800,uf:F.pop,title:"extrude",fact:"neon",acc:"#a78bfa",hl:"#5eead4"},
- noir:{n:"🖤 Noir typewriter",tf:F.martel,tw:800,uf:F.martel,title:"type",fact:"typewriter",acc:"#d9d9d9",hl:"#ffffff"},
- infographic:{n:"📈 Data explainer",tf:F.pop,tw:800,uf:F.pop,title:"kinetic",fact:"pop",acc:"#3b82f6",hl:"#facc15"},
- vhs:{n:"📼 VHS glitch",tf:F.teko,tw:700,uf:F.hind,title:"glitch",fact:"glitch",acc:"#ff3b3b",hl:"#e0e0e0"}};
-const TITLE_STYLES={zoomblur:"Zoom-blur cinematic",cinema:"Cinema wide",gold:"Gold word reveal",punch:"Word punch",glitch:"Glitch",type:"Typewriter",split:"Split slide",neon:"Neon flicker",stamp:"Case-file stamp",bounce:"Cartoon bounce",burn:"Horror burn",comic:"Comic burst",handwrite:"Handwriting",news:"Breaking news",minimal:"Minimal fade",impact:"🔥 Thumbnail slam (huge words + shake)",trailer:"🔥 Epic trailer gold (shine + sparks)",mask:"🔥 Picture inside giant letters",slash:"🔥 Split slash",extrude:"🔥 3D pop + sun rays",kinetic:"🔥 Kinetic word stack"};
+ news:{n:"📰 Breaking news",tf:F.pop,tw:800,uf:F.pop,title:"news",fact:"news",acc:"#e53935",hl:"#ffd400"}};
+const TITLE_STYLES={zoomblur:"Zoom-blur cinematic",cinema:"Cinema wide",gold:"Gold word reveal",punch:"Word punch",glitch:"Glitch",type:"Typewriter",split:"Split slide",neon:"Neon flicker",stamp:"Case-file stamp",bounce:"Cartoon bounce",burn:"Horror burn",comic:"Comic burst",handwrite:"Handwriting",news:"Breaking news",minimal:"Minimal fade"};
 const FACT_STYLES={bar:"Gold bar",pop:"Yellow pop box",underline:"Animated underline",tag:"📍 Location tag",stamp:"Red stamp",neon:"Neon box",comic:"Comic caption",typewriter:"Typewriter strip",news:"News ticker",handwritten:"Sticky note",glitch:"Glitch text",scroll:"Parchment scroll",cartoon:"Cartoon bubble",minimal:"Minimal line"};
 function textPack(){ const sel=($("textPack")&&$("textPack").value)||"auto"; let base=sel==="auto"?TEXTPACKS[$("picTheme").value]||(($("genre").value==="crime")?TEXTPACKS.crime:TEXTPACKS.cinematic):TEXTPACKS[sel]||TEXTPACKS.cinematic;
   if(sel==="auto"&&$("genre").value==="crime"&&$("picTheme").value==="photo") base=TEXTPACKS.crime;
@@ -454,7 +418,7 @@ function refreshUI(){
   if(RES[ve].some(r=>r[0]===cur)) $("vidRes").value=cur;
   $("grokBox").style.display=ve==="grok"?"":"none";
   const te=$("txtEngine").value; $("claudeBox").style.display=te==="claude"?"":"none"; $("oaBox").style.display=te==="openai"?"":"none"; $("cfTxtBox").style.display=te==="cloudflare"?"":"none";
-  const ie=$("imgEngine").value; $("oaImgBox").style.display=ie==="openai"?"":"none"; $("cfModelBox").style.display=ie==="cloudflare"?"":"none";  $("oaKey2").value=$("oaKey").value;
+  const ie=$("imgEngine").value; $("oaImgBox").style.display=ie==="openai"?"":"none"; $("cfModelBox").style.display=ie==="cloudflare"?"":"none"; $("hordeBox").style.display=ie==="horde"?"":"none"; $("oaKey2").value=$("oaKey").value;
   $("cfBox").style.display=($("imgEngine").value==="cloudflare"||$("txtEngine").value==="cloudflare")?"":"none";
   $("klingBox").style.display=ve==="kling"?"":"none";
   $("vidRule").disabled=ve==="none";
@@ -475,7 +439,6 @@ try{ if(!localStorage.getItem("hdm2_smartMig")){ localStorage.setItem("hdm2_smar
   refreshUI();
   cbUI();
   SET_IDS.forEach(id=>{ const v=load("hdm2_"+id); if(v!==null) setV(id,v); if(id==="vidEngine") refreshUI(); if(id==="cbEngine") cbUI(); });
-  if($("imgEngine").value==="horde"){ [...$("imgEngine").options].filter(o=>o.value==="horde").forEach(o=>o.remove()); $("imgEngine").value="cloudflare"; store("hdm2_imgEngine","cloudflare"); }
   setTimeout(()=>{ const J=cloudJob(); if(J) cloudShow(`Job <b>${J.id}</b> (${J.n} clips) is on the bot — tap ⬇️ Get clips.`); },0);
   refreshUI();
   ["vidEngine","voiceEngine","imgEngine","txtEngine"].forEach(id=>$(id).addEventListener("change",refreshUI));
@@ -1002,7 +965,8 @@ async function makeImageCF(s){
       await setImage(s,await cropTo(blob,$("format").value)); if(s.clip){ s.clip=null; DB.del("c_"+s.id); } return; }
     catch(e){ last=e; log(e.message.slice(0,140)); if(e.limit){ (window._cfDone=window._cfDone||{})[k]=new Date().toDateString(); continue; } if(k===order[order.length-1]) break; }
   }
-  throw new Error(last.message+(last.limit?" — free daily limit used up (resets 5:30 AM IST). Use a second free Cloudflare account in Settings, or the ChatGPT app mode.":""));
+  if(last&&last.limit&&$("hordeAuto").checked){ if(!window._hordeNote){ window._hordeNote=1; log("☁️ Cloudflare free pictures used up for today → switching to 🆓 AI Horde automatically (slower, unlimited)."); } return makeImageHorde(s); }
+  throw new Error(last.message+(last.limit?" — free daily limit used up (resets 5:30 AM IST). Try 🆓 AI Horde.":""));
 }
 /* AI Horde: free community GPUs, realistic SDXL models */
 async function makeImageHorde(s){
@@ -1048,6 +1012,7 @@ function picHint(){ const n=S.scenes.filter(s=>!s.img).length; status(n?`🖼️
 async function makeImage(s){
   const ie=$("imgEngine").value;
   if(ie==="cloudflare") return makeImageCF(s);
+  if(ie==="horde") return makeImageHorde(s);
   if(ie==="openai") return makeImageOA(s);
   if(ie==="chatgptapp") throw new Error("ChatGPT app mode: tap 📋 Copy picture prompt, make it in ChatGPT, then 📥 Import picture.");
   const j=await geminiAuto("image",$("mImg").value,{contents:[{parts:[{text:`Generate an image: ${fullPrompt(s)}. ${$("realism").checked?REAL+". ":""}${$("imgStyle").value}`}]}],generationConfig:{responseModalities:["IMAGE"],imageConfig:{aspectRatio:$("format").value}}});
@@ -1282,9 +1247,10 @@ function setSel(id,v,why){ if($(id).value!==v){ setV(id,v); log(`⚡ ${why}`); }
 function autoEngines(){
   const has=id=>!!$(id).value.trim(), cf=has("cfAcct")&&has("cfToken");
   if($("txtEngine").value==="paste"){ const e=has("oaKey")?"openai":has("claudeKey")?"claude":cf?"cloudflare":has("key")?"gemini":null; if(!e) throw new Error("Full auto needs one AI key for the script (ChatGPT, Claude, Cloudflare or Gemini) in Settings."); setSel("txtEngine",e,`Script: ${e} (automatic instead of copy-paste)`); }
-  if($("imgEngine").value==="chatgptapp"){ if(cf||has("oaKey")) setSel("imgEngine",cf?"cloudflare":"openai","Pictures: automatic engine instead of ChatGPT app"); }
-  if($("imgEngine").value==="cloudflare"&&!cf&&has("oaKey")) setSel("imgEngine","openai","Pictures: no Cloudflare keys → ChatGPT");
-  if($("imgEngine").value==="openai"&&!has("oaKey")&&cf) setSel("imgEngine","cloudflare","Pictures: no OpenAI key → free engine");
+  if($("imgEngine").value==="chatgptapp"){ setSel("imgEngine",cf?"cloudflare":has("oaKey")?"openai":"horde","Pictures: automatic engine instead of ChatGPT app"); }
+  if($("imgEngine").value==="cloudflare"&&!cf) setSel("imgEngine",has("oaKey")?"openai":"horde","Pictures: no Cloudflare keys → "+(has("oaKey")?"ChatGPT":"AI Horde"));
+  if($("imgEngine").value==="openai"&&!has("oaKey")) setSel("imgEngine",cf?"cloudflare":"horde","Pictures: no OpenAI key → free engine");
+  $("hordeAuto").checked=true;
   const ve=$("vidEngine").value;
   if(ve==="omni"&&!has("key")) setSel("vidEngine","none","Clips: no Gemini key → pictures with motion");
   if(ve==="grok"&&!has("xaiKey")) setSel("vidEngine","none","Clips: no xAI key → pictures with motion");
@@ -1325,9 +1291,10 @@ async function autoRun(){
       if(f&&AUTO&&$("voiceEngine").value==="eleven"&&$("key").value.trim()){ log("⚡ Some ElevenLabs voices failed → trying Gemini voice for those"); setV("voiceEngine","gemini"); try{ f=await runStep("v","🎙️ Voices (backup)",3); } finally{ setV("voiceEngine","eleven"); } }
       if(S.scenes.some(s=>!s.voice)){ status(`⚠️ ${S.scenes.filter(s=>!s.voice).length} voice(s) failed — check the voice key, then tap 🚀 again (finished parts are kept).`); return; }
       if(($("genre").value==="cartoon"||(S.chars||[]).length)&&$("imgEngine").value==="openai"&&(S.chars||[]).some(c=>!c.sheet)) await makeSheets(false);
-      // pictures (fallback: reuse neighbour picture)
+      // pictures (fallback: AI Horde, then reuse neighbour picture)
       if($("imgEngine").value==="chatgptapp"){ if(S.scenes.some(s=>!s.img&&!s.own)){ picHint(); return; } }
       else { f=await runStep("i","🖼️ Pictures",2);
+        if(f&&AUTO&&$("imgEngine").value!=="horde"){ log("⚡ Some pictures failed → trying AI Horde"); const old=$("imgEngine").value; setV("imgEngine","horde"); try{ await runStep("i","🖼️ Pictures (backup)",3); } finally{ setV("imgEngine",old); } }
         if(AUTO) for(let i=0;i<S.scenes.length;i++){ const s=S.scenes[i]; if(!s.img&&!s.own){ const nb=S.scenes.slice(0,i).reverse().find(x=>x.img)||S.scenes.slice(i+1).find(x=>x.img); if(nb){ await setImage(s,nb.img.blob); s.st.i="ok"; s.err=""; log(`⚡ Scene ${i+1}: reused a nearby picture`); } } }
         if(S.scenes.some(s=>!s.img&&!s.own)){ status("⚠️ Some pictures failed — tap 🖼️ Pictures to retry."); return; }
         if(PE()){ const bf=await runBeatsFor(S.scenes); if(bf) log(`⚡ ${bf} extra picture(s) failed — those moments keep the main picture.`); } }
@@ -1371,14 +1338,7 @@ const LOOKS={
   vintage:[["saturation","hsl(0,0%,50%)",0.35],["soft-light","#c8843c",0.45],["multiply","#f3e2c4",0.25]],
   bw:[["saturation","hsl(0,0%,50%)",1],["soft-light","#000",0.2]],
   neon:[["soft-light","grad",["rgba(255,40,180,0.6)","rgba(0,220,255,0.6)"]],["multiply","#2a1a5e",0.18]],
-  bleach:[["saturation","hsl(0,0%,50%)",0.55],["soft-light","#000",0.28],["soft-light","#9fb8c8",0.22]],
-  coldblue:[["saturation","hsl(0,0%,50%)",0.25],["soft-light","#1e5aa8",0.5],["multiply","#cfe6ff",0.15]],
-  crimson:[["saturation","hsl(0,0%,50%)",0.5],["soft-light","#000",0.3],["soft-light","#c0102a",0.4]],
-  sepia:[["saturation","hsl(0,0%,50%)",0.85],["multiply","#e8c890",0.45],["soft-light","#6b3f1d",0.3]],
-  retro:[["saturation","hsl(0,90%,50%)",0.15],["soft-light","grad",["rgba(255,90,40,0.5)","rgba(255,210,60,0.45)"]],["multiply","#fff0d0",0.15]],
-  vhs:[["saturation","hsl(0,0%,50%)",0.35],["soft-light","#3a7a5a",0.3],["screen","#101830",0.15]],
-  divine:[["soft-light","grad",["rgba(255,190,60,0.55)","rgba(40,60,160,0.45)"]],["screen","#2a1600",0.12]],
-  pastel:[["screen","#30304a",0.18],["soft-light","#ffd6e8",0.25]]
+  bleach:[["saturation","hsl(0,0%,50%)",0.55],["soft-light","#000",0.28],["soft-light","#9fb8c8",0.22]]
 };
 function makeGrain(){ const tiles=[]; for(let k=0;k<4;k++){ const c=document.createElement("canvas"); c.width=c.height=256; const x=c.getContext("2d"), im=x.createImageData(256,256); for(let i=0;i<im.data.length;i+=4){ const v=110+Math.random()*90|0; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255; } x.putImageData(im,0,0); tiles.push(c); } return tiles; }
 function boom(a,dest,t){
@@ -1424,7 +1384,7 @@ async function renderVideo(auto,PV,ONE){
   const a=ac(), [W,H]=dims(), cv=$("cv"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
   const on=id=>$(id).checked, val=id=>$(id).value;
   const PK=textPack(), TSTY=PK.title, SUB=val("subStyle"), TRANS=val("trans"), FACT=PK.fact, TITLE_FONT=PK.tf, UI_FONT=PK.uf, POP_FONT=PK.tf===F.baloo?F.baloo:PK.uf===F.kalam?F.hind:'"Baloo 2","Hind","Noto Sans Devanagari",sans-serif', ACC=PK.acc, HLC=PK.hl, TW=PK.tw||400;
-  try{ await Promise.race([Promise.all([document.fonts.load(`${TW} 40px ${TITLE_FONT}`,"हम्पी Aa"),document.fonts.load(`700 40px ${UI_FONT}`,"हम्पी Aa"),document.fonts.load(`800 40px ${POP_FONT}`,"हम्पी Aa"),document.fonts.load(`700 40px ${F.kalam}`,"हम्पी"),...Object.values(DF).map(f=>document.fonts.load(`900 40px ${f}`,"AB हम"))]),sleep(4000)]); }catch(e){}
+  try{ await Promise.race([Promise.all([document.fonts.load(`${TW} 40px ${TITLE_FONT}`,"हम्पी Aa"),document.fonts.load(`700 40px ${UI_FONT}`,"हम्पी Aa"),document.fonts.load(`800 40px ${POP_FONT}`,"हम्पी Aa"),document.fonts.load(`700 40px ${F.kalam}`,"हम्पी")]),sleep(4000)]); }catch(e){}
   const FASTP=val("pacing")==="fast", TITLE=on("titleCard")?4.4:0, TR=FASTP?0.45:0.55, GAP=FASTP?0.12:0.4, FPS=30, OUTRO=on("endScreen")?6:0.8, HL=on("kwHL"), SHAKE=on("shake");
   const SC=PV?(ONE!=null?[S.scenes[ONE]]:S.scenes.filter(s=>s.img||(s.own&&s.clip)).slice(0,3)):S.scenes;
   const after=!!TITLE&&val("titlePos")==="after"&&SC.length>1;
@@ -1569,15 +1529,15 @@ async function renderVideo(auto,PV,ONE){
   function titleCard(T){
     if(!TITLE) return; const tau=T-titleStart; if(tau<0||tau>TITLE) return;
     const fade=1-ease((tau-(TITLE-0.8))/0.8);
-    const dark=TSTY==="mask"?0:TSTY==="impact"||TSTY==="extrude"?0.45:titleStart===0&&tau<1.1?1-0.4*ease(tau/1.1):0.6; if(dark){ g.fillStyle=`rgba(0,0,0,${dark*fade})`; g.fillRect(0,0,W,H); }
+    const dark=titleStart===0&&tau<1.1?1-0.4*ease(tau/1.1):0.6; g.fillStyle=`rgba(0,0,0,${dark*fade})`; g.fillRect(0,0,W,H);
     g.save(); g.textAlign="center"; g.textBaseline="middle";
     const big=Math.round(fs*(W>H?2.3:1.9)), TFN=`${TW} ${big}px ${TITLE_FONT}`; g.font=TFN;
     const lines=wrap(g,ST.t,W*0.82), lh=big*1.25, cy=H*0.46, top=cy-(lines.length-1)*lh/2, nw=ST.t.split(" ").length;
     const label=($("channel").value.trim()||"एक डॉक्यूमेंट्री").toUpperCase();
     const drawLabel=(col)=>{ g.save(); g.font=`600 ${Math.round(fs*0.62)}px ${UI_FONT}`; try{ g.letterSpacing=`${Math.round(6*U)}px`; }catch(e){} g.globalAlpha=fade*ease((tau-0.2)/0.6); g.fillStyle=col||"rgba(255,235,200,0.9)"; g.fillText(label,W/2,top-lh*0.95); g.restore(); };
     const eachWord=(fn)=>{ let wi=0; lines.forEach((ln,li)=>{ const fw=g.measureText(ln).width, sp=g.measureText(" ").width; let x0=W/2-fw/2; ln.split(" ").forEach(w=>{ const ww=g.measureText(w).width; fn(w,x0+ww/2,top+li*lh,wi,ww); x0+=ww+sp; wi++; }); }); };
-    let underline=true, subCol="#f2f2f2", BT=null, BB=null;
-    if(!["news","stamp","comic","impact","trailer","mask","slash","extrude","kinetic"].includes(TSTY)) drawLabel(TSTY==="burn"?"rgba(255,120,120,0.85)":null);
+    let underline=true, subCol="#f2f2f2";
+    if(TSTY!=="news"&&TSTY!=="stamp"&&TSTY!=="comic") drawLabel(TSTY==="burn"?"rgba(255,120,120,0.85)":null);
     g.globalAlpha=fade; g.font=TFN;
     if(TSTY==="gold"){
       const gold=g.createLinearGradient(0,top-big,0,top+lh*lines.length); gold.addColorStop(0,"#fff6d8"); gold.addColorStop(0.5,ACC); gold.addColorStop(1,"#a8742a");
@@ -1632,76 +1592,11 @@ async function renderVideo(auto,PV,ONE){
       g.fillStyle="rgba(255,255,255,0.95)"; g.fillRect(0,by,W*k2,bh); g.save(); g.beginPath(); g.rect(0,by,W*k2,bh); g.clip(); g.fillStyle="#111"; lines.forEach((ln,li)=>g.fillText(ln,W/2,by+big*0.25+lh*(li+0.5))); g.restore(); underline=false;
     } else if(TSTY==="minimal"){
       const k=ease((tau-0.3)/0.8); g.globalAlpha=fade*k; g.fillStyle="#fff"; lines.forEach((ln,li)=>g.fillText(ln,W/2,top+li*lh+(1-k)*big*0.4));
-    } else if(["impact","trailer","mask","slash","extrude","kinetic"].includes(TSTY)){
-      underline=false; const TXT=ST.t, UP=TXT.toUpperCase(), words=UP.split(/\s+/).filter(Boolean);
-      const hero=words.reduce((a,b)=>graph(b).length>graph(a).length?b:a,words[0]||"");
-      const fitFont=(fam,wt,lines2,maxW,maxH)=>{ g.font=`${wt} 100px ${fam}`; const mw=Math.max(...lines2.map(l=>g.measureText(l).width),1); return Math.max(10,Math.min(100*maxW/mw,maxH)); };
-      const bal=(fam,wt,maxW,size)=>{ g.font=`${wt} ${size}px ${fam}`; return wrap(g,UP,maxW); };
-      if(TSTY==="impact"){
-        let sz=big*1.5, L=bal(DF.anton,400,W*0.86,sz); while(L.length>3&&sz>big*0.8){ sz*=0.88; L=bal(DF.anton,400,W*0.86,sz); }
-        sz=Math.min(sz,fitFont(DF.anton,400,L,W*0.88,H*0.6/L.length)); g.font=`400 ${sz}px ${DF.anton}`; const lh2=sz*1.02, t0=cy-(L.length-1)*lh2/2;
-        let wi=0, lastLand=-9; const items=[]; L.forEach((ln,li)=>{ const fw=g.measureText(ln).width, sp=g.measureText(" ").width; let x0=W/2-fw/2; ln.split(" ").forEach(w=>{ const ww=g.measureText(w).width, land=0.25+wi*0.2; items.push({w,x:x0+ww/2,y:t0+li*lh2,land,ww}); if(tau>=land) lastLand=land; x0+=ww+sp; wi++; }); });
-        const d=tau-lastLand, sh=d>=0&&d<0.18?(1-d/0.18)*sz*0.08:0; g.save(); g.translate((Math.random()-0.5)*sh,(Math.random()-0.5)*sh);
-        items.forEach(it=>{ const k=(tau-it.land+0.16)/0.16; if(k<=0) return; const sc=k<1?3.2-2.2*ease(k):1+0.02*Math.sin((tau-it.land)*3); g.save(); g.translate(it.x,it.y); g.scale(sc,sc); g.globalAlpha=fade*clamp(k*1.5);
-          const isH=it.w===hero; if(isH){ g.rotate(-0.035); g.fillStyle=ACC; const pad=sz*0.1; g.fillRect(-it.ww/2-pad,-sz*0.5,it.ww+pad*2,sz*1.0); }
-          g.lineJoin="round"; g.lineWidth=sz*0.12; g.strokeStyle="#000"; g.shadowColor="rgba(0,0,0,0.8)"; g.shadowBlur=sz*0.25; g.strokeText(it.w,0,sz*0.03); g.shadowBlur=0; g.fillStyle=isH?"#fff":"#fff"; if(!isH){ const gr=g.createLinearGradient(0,-sz*0.4,0,sz*0.4); gr.addColorStop(0,"#ffffff"); gr.addColorStop(1,HLC); g.fillStyle=gr; } g.fillText(it.w,0,sz*0.03); g.restore(); });
-        BT=t0-sz*0.55; BB=t0+(L.length-1)*lh2+sz*0.55; g.restore(); if(d>=0&&d<0.12){ g.fillStyle=`rgba(255,255,255,${0.35*(1-d/0.12)})`; g.fillRect(0,0,W,H); }
-      } else if(TSTY==="trailer"){
-        const k=ease((tau-0.3)/1.4), sp=/[^\x00-\x7F]/.test(UP)?0:Math.round(big*(0.55-0.4*k)); g.font=`900 ${big*1.05}px ${DF.cinzel}`; try{ g.letterSpacing=sp+"px"; }catch(e){}
-        let L=wrap(g,UP,W*0.84); const sz=Math.min(big*1.05,fitFont(DF.cinzel,900,L,W*0.86,H*0.42/L.length)); g.font=`900 ${sz}px ${DF.cinzel}`; L=wrap(g,UP,W*0.86); const lh2=sz*1.3, t0=cy-(L.length-1)*lh2/2;
-        const fx=W/2, fk=Math.sin(Math.PI*clamp((tau-0.35)/1.0)); if(fk>0){ g.save(); g.globalCompositeOperation="screen"; const fl=g.createLinearGradient(0,cy,W,cy); fl.addColorStop(0,"rgba(255,200,120,0)"); fl.addColorStop(0.5,`rgba(255,235,190,${0.9*fk})`); fl.addColorStop(1,"rgba(255,200,120,0)"); g.fillStyle=fl; g.fillRect(0,cy-sz*0.035,W,sz*0.07); const rg=g.createRadialGradient(fx,cy,0,fx,cy,W*0.35); rg.addColorStop(0,`rgba(255,220,160,${0.45*fk})`); rg.addColorStop(1,"rgba(255,180,90,0)"); g.fillStyle=rg; g.fillRect(0,0,W,H); g.restore(); }
-        const s2=1.12-0.12*k; g.save(); g.translate(W/2,cy); g.scale(s2,s2); g.translate(-W/2,-cy); g.globalAlpha=fade*k; if(k<1) g.filter=`blur(${Math.round((1-k)*12*U)}px)`;
-        const gold=g.createLinearGradient(0,t0-sz*0.6,0,t0+lh2*(L.length-1)+sz*0.6); gold.addColorStop(0,"#fffbe8"); gold.addColorStop(0.45,ACC); gold.addColorStop(0.55,"#7a4d12"); gold.addColorStop(1,"#ffe9b0");
-        g.shadowColor="rgba(0,0,0,0.85)"; g.shadowBlur=sz*0.3; g.fillStyle=gold; L.forEach((ln,li)=>g.fillText(ln,W/2,t0+li*lh2)); g.shadowBlur=0; g.filter="none";
-        const sw=clamp((tau-1.5)/1.1); if(sw>0&&sw<1){ const x=-W*0.3+W*1.6*sw, sg=g.createLinearGradient(x-W*0.12,0,x+W*0.12,H*0.3); sg.addColorStop(0,"rgba(255,255,255,0)"); sg.addColorStop(0.5,"rgba(255,255,255,0.95)"); sg.addColorStop(1,"rgba(255,255,255,0)"); g.globalCompositeOperation="source-atop"; g.fillStyle=sg; L.forEach((ln,li)=>g.fillText(ln,W/2,t0+li*lh2)); g.globalCompositeOperation="source-over"; }
-        g.restore(); try{ g.letterSpacing="0px"; }catch(e){}
-        g.save(); g.globalCompositeOperation="screen"; for(let q=0;q<46;q++){ const px=((Math.sin(q*12.989)*43758.5)%1+1)%1, py=((Math.sin(q*78.233)*12345.6)%1+1)%1, life=(tau*0.25+py)%1, x=W*px+Math.sin(tau+q)*W*0.01, y=H*(0.85-0.7*life); g.globalAlpha=fade*0.8*Math.sin(Math.PI*life)*clamp(tau/0.8); g.fillStyle=q%3?ACC:"#fff6d8"; g.beginPath(); g.arc(x,y,(1+(q%4))*U*1.3,0,7); g.fill(); } g.restore();
-        const ul=ease((tau-1.2)/0.8)*W*0.32; g.globalAlpha=fade; const ug=g.createLinearGradient(W/2-ul/2,0,W/2+ul/2,0); ug.addColorStop(0,"rgba(0,0,0,0)"); ug.addColorStop(0.5,ACC); ug.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=ug; g.fillRect(W/2-ul/2,t0+(L.length-1)*lh2+sz*0.75,ul,Math.max(2,2*U));
-        BT=t0-sz*0.75; BB=t0+(L.length-1)*lh2+sz*0.9; lines.length=0; L.forEach(l=>lines.push(l));
-      } else if(TSTY==="mask"){
-        let L=bal(DF.anton,400,W*0.9,big*2.2); if(L.length>3) L=bal(DF.anton,400,W*0.95,big*1.5); const sz=fitFont(DF.anton,400,L,W*0.92,H*0.8/L.length), lh2=sz*0.98, t0=cy-(L.length-1)*lh2/2;
-        if(!titleCard.oc||titleCard.oc.width!==W){ titleCard.oc=document.createElement("canvas"); titleCard.oc.width=W; titleCard.oc.height=H; } const oc=titleCard.oc, o=oc.getContext("2d");
-        const k=ease((tau-0.15)/1.3), sc=2.2-1.2*k+0.03*clamp(tau/TITLE); o.clearRect(0,0,W,H); o.globalCompositeOperation="source-over"; o.fillStyle="rgba(6,6,8,0.94)"; o.fillRect(0,0,W,H);
-        o.save(); o.translate(W/2,cy); o.scale(sc,sc); o.translate(-W/2,-cy); o.globalCompositeOperation="destination-out"; o.font=`400 ${sz}px ${DF.anton}`; o.textAlign="center"; o.textBaseline="middle"; L.forEach((ln,li)=>o.fillText(ln,W/2,t0+li*lh2)); o.globalCompositeOperation="source-over";
-        o.lineWidth=Math.max(2,sz*0.012); o.strokeStyle=ACC; o.globalAlpha=0.9; L.forEach((ln,li)=>o.strokeText(ln,W/2,t0+li*lh2)); o.restore();
-        g.globalAlpha=fade*clamp(tau/0.25); g.drawImage(oc,0,0); g.globalAlpha=fade;
-        
-        BT=t0-sz*0.5; BB=t0+(L.length-1)*lh2+sz*0.5; lines.length=0; L.forEach(l=>lines.push(l)); subCol="#ffffff";
-      } else if(TSTY==="slash"){
-        let L=bal(DF.bebas,400,W*0.86,big*1.9); const sz=Math.min(big*1.9,fitFont(DF.bebas,400,L,W*0.88,H*0.6/L.length)); g.font=`400 ${sz}px ${DF.bebas}`; L=wrap(g,UP,W*0.88); const lh2=sz*0.95, t0=cy-(L.length-1)*lh2/2, bh=lh2*L.length+sz*0.15;
-        const ks=ease((tau-0.1)/0.35); g.save(); g.translate(W/2,cy); g.rotate(-0.12); g.fillStyle=ACC; g.globalAlpha=fade; g.fillRect(-W*0.75,-bh*0.08,W*1.5*ks,bh*0.16); g.fillStyle="rgba(0,0,0,0.55)"; g.fillRect(-W,-bh*0.6,W*2*ks,bh*1.2); g.restore();
-        const k=ease((tau-0.35)/0.45), off=(1-k)*W*0.7; const half=(top2,dir)=>{ g.save(); g.beginPath(); g.rect(0,top2?0:cy+(L.length%2?0:0),W,top2?cy:H); g.clip(); g.translate(dir*off,0); g.globalAlpha=fade*clamp(k*2); g.fillStyle="#fff"; g.shadowColor="rgba(0,0,0,0.7)"; g.shadowBlur=sz*0.15; L.forEach((ln,li)=>{ const hw=graph(hero).length&&ln.split(" ").includes(hero); g.fillText(ln,W/2,t0+li*lh2); }); g.restore(); };
-        half(true,-1); half(false,1);
-        if(k>=1){ g.save(); g.font=`400 ${sz}px ${DF.bebas}`; const hk=ease((tau-0.95)/0.3); L.forEach((ln,li)=>{ if(!ln.split(" ").includes(hero)) return; const fw=g.measureText(ln).width, sp=g.measureText(" ").width; let x0=W/2-fw/2; ln.split(" ").forEach(w=>{ const ww=g.measureText(w).width; if(w===hero){ g.globalAlpha=fade*hk; g.fillStyle=HLC; g.fillText(w,x0+ww/2,t0+li*lh2); } x0+=ww+sp; }); }); g.restore(); }
-        const fd=tau-0.8; if(fd>0&&fd<0.15){ g.fillStyle=`rgba(255,255,255,${0.4*(1-fd/0.15)})`; g.fillRect(0,0,W,H); }
-        BT=t0-sz*0.55; BB=t0+(L.length-1)*lh2+sz*0.55; lines.length=0; L.forEach(l=>lines.push(l));
-      } else if(TSTY==="extrude"){
-        let L=bal(DF.bungee,400,W*0.8,big*1.25); const sz=Math.min(big*1.25,fitFont(DF.bungee,400,L,W*0.82,H*0.5/L.length)); g.font=`400 ${sz}px ${DF.bungee}`; L=wrap(g,UP,W*0.84); const lh2=sz*1.12, t0=cy-(L.length-1)*lh2/2;
-        const rk=clamp(tau/0.6); g.save(); g.translate(W/2,cy); g.rotate(tau*0.25); g.globalAlpha=fade*0.32*rk; g.fillStyle=ACC; const R=Math.max(W,H); for(let q=0;q<18;q++){ const a1=q/18*Math.PI*2; g.beginPath(); g.moveTo(0,0); g.arc(0,0,R,a1,a1+Math.PI/18); g.closePath(); g.fill(); } g.restore();
-        const k=easeBack((tau-0.2)/0.6); if(k>0){ g.save(); g.translate(W/2,cy); g.rotate(-0.06+(1-clamp(k))*-0.4); g.scale(k,k); g.translate(-W/2,-cy); g.globalAlpha=fade; const depth=Math.round(sz*0.12);
-          for(let d2=depth;d2>0;d2--){ g.fillStyle=d2===depth?"#000":`hsl(0,0%,${8+ (depth-d2)/depth*10}%)`; L.forEach((ln,li)=>g.fillText(ln,W/2+d2,t0+li*lh2+d2)); }
-          g.save(); g.globalCompositeOperation="source-atop"; g.restore();
-          const face=g.createLinearGradient(0,t0-sz*0.5,0,t0+lh2*(L.length-1)+sz*0.5); face.addColorStop(0,"#ffffff"); face.addColorStop(0.5,HLC); face.addColorStop(1,ACC);
-          g.lineJoin="round"; g.lineWidth=sz*0.06; g.strokeStyle="#111"; L.forEach((ln,li)=>{ g.strokeText(ln,W/2,t0+li*lh2); g.fillStyle=face; g.fillText(ln,W/2,t0+li*lh2); }); g.restore(); }
-        BT=t0-sz*0.7; BB=t0+(L.length-1)*lh2+sz*0.7; lines.length=0; L.forEach(l=>lines.push(l));
-      } else { // kinetic
-        const groups=[]; let cur=""; words.forEach(w=>{ if(!cur) cur=w; else if(graph(cur).length+graph(w).length<=8||graph(w).length<=2) cur+=" "+w; else { groups.push(cur); cur=w; } }); if(cur) groups.push(cur);
-        while(groups.length>5){ let bi=0,bl=1e9; for(let q=0;q<groups.length-1;q++){ const l2=groups[q].length+groups[q+1].length; if(l2<bl){bl=l2;bi=q;} } groups.splice(bi,2,groups[bi]+" "+groups[bi+1]); }
-        const TW2=W*(W>H?0.5:0.78); const rows=groups.map(gp=>{ g.font=`400 100px ${DF.bebas}`; const sz=Math.min(100*TW2/g.measureText(gp).width,H*0.24); return {t:gp,sz}; });
-        let tot=rows.reduce((a,r)=>a+r.sz*0.92,0); const sc0=tot>H*0.78?H*0.78/tot:1; rows.forEach(r=>r.sz*=sc0); tot*=sc0; let y=cy-tot/2; const grow=1+0.04*clamp(tau/TITLE);
-        g.save(); g.translate(W/2,cy); g.scale(grow,grow); g.translate(-W/2,-cy);
-        rows.forEach((r,ri)=>{ const h2=r.sz*0.92, k=ease((tau-0.25-ri*0.18)/0.35); g.save(); g.beginPath(); g.rect(0,y,W,h2); g.clip(); g.font=`400 ${r.sz}px ${DF.bebas}`; g.textBaseline="middle"; g.globalAlpha=fade; const isH=r.t.split(" ").includes(hero);
-          if(isH){ g.fillStyle=ACC; g.fillRect(W/2-TW2/2-r.sz*0.08,y+(1-k)*h2,(TW2+r.sz*0.16),h2); }
-          g.fillStyle=isH?"#111":ri%2?HLC:"#fff"; g.fillText(r.t,W/2,y+h2/2+r.sz*0.04+(1-k)*h2); g.restore(); y+=h2; });
-        g.restore(); BT=cy-tot*grow/2; BB=cy+tot*grow/2; lines.length=0; lines.push(UP); 
-      }
-      if(BT!=null&&!["mask","kinetic"].includes(TSTY)){ g.save(); g.font=`400 ${Math.round(fs*0.8)}px ${DF.bebas}`; try{ g.letterSpacing=Math.round(9*U)+"px"; }catch(e){} g.globalAlpha=fade*ease((tau-0.2)/0.6); g.fillStyle=ACC; g.shadowColor="rgba(0,0,0,0.8)"; g.shadowBlur=fs*0.3; g.fillText(label,W/2,Math.max(fs,BT-fs*0.9)); g.restore(); }
-      g.font=TFN;
     } else { // punch
       eachWord((w,x,y,wi)=>{ const k=(tau-(0.3+wi*0.3))/0.22; if(k>0){ const s=k<1?2.4-1.4*ease(k):1; g.save(); g.translate(x,y); g.scale(s,s); g.globalAlpha=fade*clamp(k*2); g.fillStyle=wi===nw-1?HLC:"#fff"; g.shadowColor="rgba(0,0,0,0.7)"; g.shadowBlur=big*0.25; g.fillText(w,0,0); g.restore(); } });
     }
     g.shadowBlur=0; g.filter="none";
-    const NEWT=["impact","trailer","mask","slash","extrude","kinetic"].includes(TSTY), ly=NEWT?Math.min(H-fs*3.2,(BB!=null?BB:cy+H*0.2)+fs*0.2):top+(lines.length-1)*lh+lh*0.62;
+    const ly=top+(lines.length-1)*lh+lh*0.62;
     if(underline){ const lk=ease((tau-1.1)/0.7), lw=W*0.28*lk; g.globalAlpha=fade; g.fillStyle=ACC; g.fillRect(W/2-lw/2,ly,lw,Math.max(2,3*U)); }
     if(ST.sub&&TSTY!=="news"){ const ly2=TSTY==="comic"?ly+lh*0.9:ly; g.textAlign="center"; g.font=`500 ${Math.round(fs*0.85)}px ${UI_FONT}`; g.globalAlpha=fade*ease((tau-1.5)/0.7); g.fillStyle=subCol; g.shadowColor="rgba(0,0,0,0.8)"; g.shadowBlur=fs*0.3; wrap(g,ST.sub,W*0.78).slice(0,2).forEach((l,i)=>g.fillText(l,W/2,ly2+fs*1.2+i*fs*1.25)); }
     if(ST.sub&&TSTY==="news"){ g.textAlign="center"; g.font=`600 ${Math.round(fs*0.8)}px ${UI_FONT}`; g.globalAlpha=fade*ease((tau-1.1)/0.6); g.fillStyle="#fff"; g.fillText(wrap(g,ST.sub,W*0.85)[0],W/2,cy+lh*lines.length/2+big*0.9); }
@@ -2124,42 +2019,6 @@ const PRESETS={
  mystery:{look:"mystery",trans:"glitch",subStyle:"karaoke",titleStyle:"glitch",titlePos:"after",factStyle:"underline",kwHL:1,punch:1,shake:1,progress:1,bars:1,grain:1,leaks:0},
  history:{picTheme:"painting",look:"vintage",trans:"fade",subStyle:"type",titleStyle:"auto",titlePos:"after",factStyle:"auto",kwHL:1,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:1},
  clean:{look:"natural",trans:"fade",subStyle:"minimal",titleStyle:"gold",titlePos:"start",factStyle:"underline",kwHL:0,punch:0,shake:0,progress:0,bars:0,grain:0,leaks:0}};
-/* 📺 famous channel styles (in Quick preset) */
-const CHAN={
- lemmino:{n:"Dark minimal",r:"LEMMiNO-style",d:"Slow, quiet, very dark — serious mysteries",bg:"radial-gradient(circle at 30% 30%,#3a3a3a,#050505 70%)",
-  p:{picTheme:"darkmin",look:"mystery",trans:"dip",camMode:"push_in",camStr:"subtle",cutEvery:"3",subStyle:"minimal",subPos:"bottom",kwHL:0,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:0,sfx:1,ambience:0}},
- coldfusion:{n:"Tech blue",r:"ColdFusion-style",d:"Cool blue, glossy tech — tech, business, future",bg:"linear-gradient(135deg,#031c3a,#0b6fa4 60%,#22d3ee)",
-  p:{picTheme:"techblue",look:"coldblue",trans:"zoom",camMode:"mixed",camStr:"normal",cutEvery:"2",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
- vox:{n:"Paper collage",r:"Vox / Johnny Harris-style",d:"Cut-outs, maps, red marker — smart explainers",bg:"linear-gradient(135deg,#efe3c8 0 55%,#e63946 55% 70%,#1d3557 70%)",
-  p:{picTheme:"collage",look:"natural",trans:"slideup",camMode:"mixed",camStr:"subtle",cutEvery:"2",subStyle:"box",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
- epicmap:{n:"War map atlas",r:"Epic History / Kings and Generals-style",d:"Parchment maps & arrows — wars, empires, kings",bg:"linear-gradient(135deg,#d9c08c,#a9824d 60%,#6b4a24)",
-  p:{picTheme:"map",look:"vintage",trans:"fade",camMode:"pan_right",camStr:"subtle",cutEvery:"3",subStyle:"type",subPos:"bottom",kwHL:1,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:1,sfx:1,ambience:0}},
- doodle:{n:"Doodle sketch",r:"History Matters / Sam O'Nella-style",d:"Funny marker doodles — light, fun history & facts",bg:"repeating-linear-gradient(0deg,#fafafa 0 18px,#e3e9f5 18px 19px)",
-  p:{picTheme:"doodle",look:"natural",trans:"cut",camMode:"push_in",camStr:"subtle",cutEvery:"0",subStyle:"minimal",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:0,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
- oversimp:{n:"Cartoon cutout",r:"OverSimplified-style",d:"Big-eyed cartoon cut-outs — funny history wars",bg:"linear-gradient(135deg,#ffca28,#ff7043 55%,#5d4037)",
-  p:{picTheme:"cutout",look:"natural",trans:"push",camMode:"mixed",camStr:"normal",cutEvery:"2",subStyle:"pop",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
- bedtime:{n:"Eerie CGI mystery",r:"Bedtime Stories-style",d:"Moonlit fog, tiny figures — unexplained cases",bg:"radial-gradient(circle at 70% 20%,#9fe3f0,#1b4b5a 35%,#020b12 75%)",
-  p:{picTheme:"eerie",look:"mystery",trans:"dip",camMode:"drift",camStr:"subtle",cutEvery:"3",subStyle:"minimal",subPos:"bottom",kwHL:0,punch:0,shake:0,progress:0,bars:1,grain:1,leaks:0,sfx:1,ambience:1}},
- zem:{n:"Red-black mystery",r:"Zem TV-style (Hindi)",d:"Dark photos, red text, fast cuts — Hindi mysteries",bg:"linear-gradient(135deg,#000 0 50%,#b0001c 50% 62%,#111 62%)",
-  p:{picTheme:"redmystery",look:"crimson",trans:"story",camMode:"auto",camStr:"normal",cutEvery:"1",subStyle:"pop",subPos:"middle",kwHL:1,punch:1,shake:1,progress:1,bars:0,grain:1,leaks:0,sfx:1,ambience:0}},
- shivoham:{n:"Divine mythology",r:"Project Shivoham-style (Hindi)",d:"Glowing gods, golden light — Hindu gods & legends",bg:"radial-gradient(circle at 50% 35%,#ffe08a,#ff9800 30%,#1a237e 80%)",
-  p:{picTheme:"divine",look:"divine",trans:"fade",camMode:"tilt_up",camStr:"subtle",cutEvery:"3",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:0,shake:0,progress:0,bars:1,grain:0,leaks:1,sfx:1,ambience:0}},
- miniature:{n:"Indian miniature",r:"Indian history channels",d:"Mughal & Rajput painting — kings, courts, old India",bg:"linear-gradient(135deg,#c62828,#f9a825 50%,#1b5e20)",
-  p:{picTheme:"miniature",look:"natural",trans:"fade",camMode:"pan_left",camStr:"subtle",cutEvery:"3",subStyle:"type",subPos:"bottom",kwHL:1,punch:0,shake:0,progress:0,bars:0,grain:0,leaks:1,sfx:1,ambience:0}},
- bolly:{n:"Retro Bollywood",r:"Bollywood facts channels",d:"Hand-painted 70s poster art — Bollywood stories",bg:"linear-gradient(135deg,#ff3d00,#ffea00 55%,#d500f9)",
-  p:{picTheme:"bolly",look:"retro",trans:"zoom",camMode:"push_fast",camStr:"normal",cutEvery:"1.5",subStyle:"pop",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:1,leaks:1,sfx:1,ambience:0}},
- kurz:{n:"Cosmic flat science",r:"Kurzgesagt-inspired",d:"Neon vector art on dark blue — space & science",bg:"radial-gradient(circle at 30% 70%,#5eead4,#7c3aed 35%,#0b1033 75%)",
-  p:{picTheme:"cosmic",look:"natural",trans:"iris",camMode:"drift",camStr:"normal",cutEvery:"2",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
- noir:{n:"Noir crime file",r:"True-crime case channels",d:"Black & white shadows — old crime cases",bg:"repeating-linear-gradient(170deg,#000 0 14px,#d9d9d9 14px 22px)",
-  p:{picTheme:"noir",look:"bw",trans:"dip",camMode:"push_in",camStr:"subtle",cutEvery:"2",subStyle:"type",subPos:"bottom",kwHL:0,punch:1,shake:0,progress:0,bars:1,grain:1,leaks:0,sfx:1,ambience:1}},
- dhruv:{n:"Dark infographic",r:"Dhruv Rathee-style explainers",d:"Icons, charts, maps on navy — news & facts",bg:"linear-gradient(135deg,#0a1630,#1e3a8a 60%,#facc15 60% 64%,#0a1630 64%)",
-  p:{picTheme:"infographic",look:"natural",trans:"slideup",camMode:"mixed",camStr:"subtle",cutEvery:"2",subStyle:"karaoke",subPos:"bottom",kwHL:1,punch:1,shake:0,progress:1,bars:0,grain:0,leaks:0,sfx:1,ambience:0}},
- vhs:{n:"VHS found footage",r:"Creepy found-footage channels",d:"Grainy 90s camcorder — real-feel horror",bg:"linear-gradient(180deg,#1c2a24,#3a5a4a 50%,#0d1512),repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 4px)",
-  p:{picTheme:"vhs",look:"vhs",trans:"glitch",camMode:"handheld",camStr:"normal",cutEvery:"1.5",subStyle:"minimal",subPos:"bottom",kwHL:0,punch:1,shake:1,progress:0,bars:0,grain:1,leaks:0,sfx:1,ambience:1}},
- srpay:{n:"Real-life story",r:"SR PAY STORIES-style",d:"Real everyday-India photos — stories & true crime",bg:"linear-gradient(135deg,#ffb03d,#8d5a2b 60%,#2b1a0e)",p:null}
-};
-Object.entries(CHAN).forEach(([k,c])=>{ if(c.p) PRESETS["ch_"+k]={...c.p,textPack:"auto",titleStyle:"auto",factStyle:"auto",titleCard:1,onscreen:1,endScreen:1}; });
-setTimeout(()=>{ const ps=$("preset"); if(!ps) return; const og=document.createElement("optgroup"); og.label="📺 Famous channel styles"; Object.entries(CHAN).forEach(([k,c])=>{ if(c.p) og.appendChild(new Option(c.n+" ("+c.r+")","ch_"+k)); }); ps.appendChild(og); },0);
 function applyPreset(k){ const p=PRESETS[k]; if(!p) return; Object.entries(p).forEach(([id,v])=>setV(id,typeof v==="number"?String(v):v)); if(p.picTheme&&!p.imgStyle) setTheme(p.picTheme); else if(p.picTheme){ ["picTheme2"].forEach(id=>$(id).value=p.picTheme); } refreshUI(); if(S.scenes.length){ applyRule(); saveProj(); drawScenes(); } saveSettings(true); log("Style preset applied: "+$("preset").selectedOptions[0].text); }
 function copyDesc(){ const t=S.title+"\n\n"+S.description+(window._chapters?"\n\n⏱️ Chapters\n"+window._chapters:""); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("Copied"),()=>prompt("Copy:",t)); }
 /* ---------- my own clips (GenV / FlixGen / any app) ---------- */
