@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.22</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.23</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -81,7 +81,7 @@ details summary{cursor:pointer;font-weight:700}
  <label>…or pick a genre</label>
  <div class="strip" id="genreBar" style="flex-wrap:wrap;overflow:visible"></div>
  <div class="chk"><input type="checkbox" id="famous"><label for="famous">⭐ Famous topics, hidden facts — very well-known subjects (works with every genre) with facts almost nobody knows</label></div>
- <button class="small sec" onclick="ideas()">💡 Find surprising ideas (deep research)</button>
+ <button class="small sec" onclick="ideas()">💡 Find ideas that get views (deep research)</button>
  <div id="ideaBox"></div>
 
  <label>2. Video style</label>
@@ -607,25 +607,38 @@ function drawGenres(){ $("genreBar").innerHTML=GENRES.map(([k,e,n])=>`<span oncl
 setTimeout(drawGenres,0);
 async function ideas(){
   const box=$("ideaBox"), G=GENRES.find(g=>g[0]===GENRE)||GENRES[0], FAMOUS=$("famous").checked||GENRE==="famous";
-  box.innerHTML=`<p class="muted">🔎 Researching ${esc($("ideaQ").value.trim()||G[2])} for the best topics and little-known facts…</p>`;
-  const Q=$("ideaQ").value.trim();
-  const ask=`You are the research head of a top Hindi YouTube explainer channel for Indian viewers.
-${Q?`THE CREATOR WANTS VIDEOS ABOUT: "${Q}". Research it deeply (history, science, people, controversies, latest news, records, myths vs facts) and find the 10 BEST, most clickable video topics within or closely connected to it. Every idea must be clearly about "${Q}".
-(Genre preference: ${GENRE==="surprise"?"any":G[2]})`:`GENRE: ${G[2]} — ${G[3]}.`}
-${FAMOUS?`Find 10 video ideas about VERY FAMOUS subjects that every Indian already knows (household names in this genre — e.g. the Taj Mahal, Sholay, Lord Hanuman, Amul, Chandrayaan, Sachin Tendulkar), each revealing REAL hidden facts that almost nobody knows. The topic must be instantly familiar; the fact must be genuinely surprising ("You've seen it 100 times, but did you know…"). Prefer multiple surprising facts per subject.`:`Find 10 video ideas built around REAL, little-known, surprising facts that most Indians have never heard — not the usual overdone topics. Mix: a few connected to things trending or in the news recently, a few timeless "I never knew this!" stories.`}
-Each idea must be true and checkable. For mythology/religion, be respectful and name the scripture or tradition the story comes from.
-It must suit this visual style: ${(allStyles()[STYLE]||{}).n||""}.
-Return ONLY JSON: {"ideas":[{"topic":"short English topic for the video","hook":"the surprising fact in one English sentence","why":"why Indian viewers will click (one short line)","source":"where the fact comes from (book, scripture, study, news site)"}]}`;
-  let r=null, grounded=false, src=[];
-  try{ const j=await geminiAuto("text",{contents:[{parts:[{text:ask}]}],tools:[{google_search:{}}],generationConfig:{temperature:0.9}});
-    r=parseJSON(parts(j).map(p=>p.text||"").join("")); grounded=true;
+  const Q=$("ideaQ").value.trim(), WHAT=Q?`"${Q}"${GENRE==="surprise"?"":` (genre: ${G[2]})`}`:`${G[2]} — ${G[3]}`;
+  box.innerHTML=`<p class="muted">📈 Step 1/2 — checking which ${esc(Q||G[2])} videos are actually getting views right now…</p>`;
+  /* 1) DEMAND FIRST: what is already working on YouTube in India (proof), not just "interesting facts" */
+  let W={winners:[],trends:[]}, src=[], grounded=false;
+  try{ const j=await geminiAuto("text",{contents:[{parts:[{text:`You are a YouTube growth researcher for Indian Hindi-speaking audiences. Use Google Search (YouTube results, Google Trends, news, Reddit India, Quora) to find what is ACTUALLY getting views right now about: ${WHAT}.
+Find 12-15 recent YouTube videos (last 12 months, Hindi or Indian audience preferred, Shorts and long videos) that got UNUSUALLY HIGH views — especially outliers on small or medium channels (that proves the TOPIC pulled the views, not the channel's fame). Also find 5-8 things Indians are searching or talking about right now in this area.
+Return ONLY JSON: {"winners":[{"title":"video title","channel":"channel name","views":"approx views e.g. 1.2M","subs":"approx channel subscribers if known","why":"what made people click and watch: the emotion / curiosity gap / stakes"}],"trends":["current search or news interest, one line each"],"patterns":["5 short lines: the title and topic patterns that keep winning here"]}`}]}],tools:[{google_search:{}}],generationConfig:{temperature:0.4}});
+    W=parseJSON(parts(j).map(p=>p.text||"").join("")); grounded=true;
     const gm=j.candidates&&j.candidates[0]&&j.candidates[0].groundingMetadata; src=((gm&&gm.groundingChunks)||[]).map(c=>c.web&&c.web.title).filter(Boolean); }
-  catch(e){ log("💡 Google research not available on this key — using Gemini's own knowledge"); }
-  try{ if(!r||!(r.ideas||[]).length) r=await askJSON(ask,"smart",1);
-    window._ideas=r.ideas||[];
-    box.innerHTML=`<p class="muted">${grounded?`🔎 Researched on Google${src.length?` (${[...new Set(src)].slice(0,4).map(esc).join(", ")}…)`:""}`:"🧠 From Gemini's knowledge"} — tap one to use it:</p>`+window._ideas.map((x,i)=>`<div class="scene" onclick="useIdea(${i})"><b>➕ ${esc(x.topic)}</b><div class="hi" style="font-size:14px">😮 ${esc(x.hook||"")}</div><div class="muted">${esc(x.why||"")}${x.source?` · 📚 ${esc(x.source)}`:""}</div></div>`).join("")+`<button class="small sec" onclick="ideas()">🔄 More ideas</button>`;
+  catch(e){ log("📈 Live YouTube research not available on this key — using Gemini's own knowledge of what performs"); }
+  box.innerHTML=`<p class="muted">💡 Step 2/2 — turning proven winners into fresh topics for you…</p>`;
+  const ask=`You are the head of content strategy for a fast-growing Hindi YouTube channel (picture-based explainers, ${P&&P.format==="9:16"?"Shorts":"Shorts and long videos"}). The channel is stuck at ~500 views per video because past topics were "interesting trivia" that nobody was searching for or clicking. Fix that.
+WHAT THE CREATOR WANTS: ${WHAT}.
+${(W.winners||[]).length?`PROOF — videos already getting big views in this space right now:\n${W.winners.map(w=>`- "${w.title}" (${w.channel||"?"}, ${w.views||"?"} views${w.subs?`, ${w.subs} subs`:""}) — ${w.why||""}`).join("\n")}\n`:""}${(W.trends||[]).length?`CURRENT INTEREST: ${W.trends.join(" | ")}\n`:""}${(W.patterns||[]).length?`WINNING PATTERNS: ${W.patterns.join(" | ")}\n`:""}
+Create 10 video ideas that can get 50K+ views. RULES:
+1. DEMAND FIRST: every idea must be about something a big Indian audience already cares about or searches for — a famous person, place, film, god, brand, event, danger, money matter or current news. Model each idea on a proven winner above (same kind of demand) but with a fresh angle or new fact — never copy a title.
+2. Strong emotion: curiosity gap, fear/danger, pride, money, secrets, injustice, "what would happen if", shocking numbers. No dry textbook topics, no obscure trivia nobody has heard of.
+3. ${FAMOUS?"Famous subject + a hidden fact almost nobody knows.":"Prefer famous subjects with surprising, little-known facts over unknown subjects."}
+4. The promise must be paid off with REAL, checkable facts. For mythology/religion be respectful and name the scripture or tradition.
+5. Packaging decides views: give a click-worthy title (English, max 55 characters, curiosity gap, no clickbait lies), thumbnail text (2-4 punchy words) and the exact first spoken line (Hindi, under 12 words) that hooks in the first 2 seconds.
+6. Must suit this visual style: ${(allStyles()[STYLE]||{}).n||""}.
+Rank the 10 ideas from highest to lowest expected views.
+Return ONLY JSON: {"ideas":[{"topic":"short English topic","title":"YouTube title","thumb":"2-4 word thumbnail text","open":"first spoken Hindi line","hook":"the surprising fact the video pays off, one English sentence","why":"why Indians will click AND keep watching (one short line)","proof":"which winner or trend shows demand, e.g. 'similar video: 2.1M views on a 40K-sub channel'","score":8,"source":"where the facts come from"}]}`;
+  try{ let r=null;
+    try{ r=await askJSON(ask,"smart",0.9); }catch(e){ r=await askJSON(ask,"text",0.9); }
+    window._ideas=(r.ideas||[]).sort((x,y)=>(+y.score||0)-(+x.score||0));
+    box.innerHTML=`<p class="muted">${grounded?`📈 Based on what's getting views now${src.length?` (${[...new Set(src)].slice(0,4).map(esc).join(", ")}…)`:""}`:"🧠 From Gemini's knowledge"} — best first, tap one to use it:</p>`+window._ideas.map((x,i)=>`<div class="scene" onclick="useIdea(${i})"><b>➕ ${esc(x.title||x.topic)}</b>${x.score?` <span class="muted">· 🔥 ${esc(x.score)}/10</span>`:""}<div class="hi" style="font-size:14px">😮 ${esc(x.hook||"")}</div>${x.thumb?`<div class="muted">🖼️ Thumbnail: <b>${esc(x.thumb)}</b>${x.open?` · 🎙️ Opens: ${esc(x.open)}`:""}</div>`:""}<div class="muted">${esc(x.why||"")}${x.proof?` · 📈 ${esc(x.proof)}`:""}${x.source?` · 📚 ${esc(x.source)}`:""}</div></div>`).join("")+`<button class="small sec" onclick="ideas()">🔄 More ideas</button>`;
   }catch(e){ box.innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
-function useIdea(i){ const x=window._ideas[i]; if(!x) return; $("topic").value=x.hook?`${x.topic} — ${x.hook}`:x.topic; saveSettings(); $("ideaBox").innerHTML=`<div class="info">✅ Topic set. The surprising fact is included so the research and script build the video around it. Tap 🚀 when ready.</div>`; window.scrollTo({top:0,behavior:"smooth"}); }
+function useIdea(i){ const x=window._ideas[i]; if(!x) return; const t=x.hook?`${x.topic} — ${x.hook}`:x.topic; $("topic").value=t;
+  store("hdm7_pack",JSON.stringify({t,title:x.title||"",thumb:x.thumb||"",open:x.open||"",hook:x.hook||""})); saveSettings();
+  $("ideaBox").innerHTML=`<div class="info">✅ Topic set. The title, thumbnail text and opening line are used too, so the video delivers what the title promises. Tap 🚀 when ready.</div>`; window.scrollTo({top:0,behavior:"smooth"}); }
+function ideaPack(){ try{ const k=JSON.parse(load("hdm7_pack")||"null"); return k&&P&&k.t===P.topic?k:null; }catch(e){ return null; } }
 
 /* =====================================================================
    STEP 1 — SCRIPT
@@ -732,7 +745,7 @@ async function writeScript(){
 ${styleBrief()}
 ${CRAFT}
 ${notesFor()}
-Plan the most gripping, informative version. Pick the best angle, write 3 possible hooks and choose the strongest, list the open loops, and split the video into ${nParts} part(s).
+${ideaPack()?`PACKAGING ALREADY CHOSEN (keep it — the video must deliver exactly what this title promises, and the payoff must come near the end so people keep watching): title "${ideaPack().title}", thumbnail text "${ideaPack().thumb}", first spoken line "${ideaPack().open}", key fact "${ideaPack().hook}".\n`:""}Plan the most gripping, informative version. Pick the best angle, write 3 possible hooks and choose the strongest, list the open loops, and split the video into ${nParts} part(s).
 Return ONLY JSON: {"title":"catchy English YouTube title, max 70 chars","description":"English YouTube description: 3 short paragraphs + 5 hashtags","tags":["12-15 English tags"],"screen_title":"2-5 word English title shown on screen","screen_sub":"short English line under it","visual_bible":"English: fixed looks for recurring places and objects (era, colours, materials)","cast":[{"id":"A","name":"short name","look":"EXACT fixed look in English, 20-30 words: gender, age, face, hair, skin tone, build, outfit with colours. Adults unless the story is about children"}],"angle":"one line","hook":"the chosen hook idea","loops":["question raised → where it is answered"],"parts":[{"scenes":${per},"covers":"what this part explains, which facts and stories it uses, and how it ends"}]}`);
   const parts_=(plan.parts&&plan.parts.length?plan.parts:[{scenes:n,covers:"the whole video"}]); let scenes=[];
   for(const [k,pt] of parts_.entries()){
@@ -744,7 +757,7 @@ ${styleBrief()}
 Angle: ${plan.angle||""}. Hook: ${plan.hook||""}. Open loops: ${(plan.loops||[]).join(" | ")}
 Full plan: ${parts_.map((p,i)=>`Part ${i+1}: ${p.covers}`).join(" || ")}
 THIS PART: ${pt.covers}
-${k?`It continues directly after: "${scenes.slice(-3).map(s=>s.hi).join(" ")}" — no new hook or greeting.`:"Start with the hook."}${k<parts_.length-1?" Don't end the video yet; finish on a curiosity line that pulls into the next part.":""}
+${!k&&ideaPack()&&ideaPack().open?`The very first scene must start with this line (you may polish it): "${ideaPack().open}". `:""}${k?`It continues directly after: "${scenes.slice(-3).map(s=>s.hi).join(" ")}" — no new hook or greeting.`:"Start with the hook."}${k<parts_.length-1?" Don't end the video yet; finish on a curiosity line that pulls into the next part.":""}
 RULES:
 ${HINDI_RULES}
 - Each scene = 1–3 sentences, 22–30 Hindi words (~${SCENE_SECS} s spoken), easy to show with pictures.
@@ -766,6 +779,7 @@ SCENES: ${JSON.stringify(chunk)}
 Return ONLY JSON: {"fix":[{"i":3,"score":6,"hi":"rewritten Hindi","en":"English translation","on":"2-5 word English on-screen text","at":"Hindi word where it appears"}]}`);
       let nfix=0; (ed.fix||[]).forEach(f=>{ const s=scenes[+f.i-1]; if(s&&f.hi&&String(f.hi).trim().length>10){ s.hi=String(f.hi).trim(); if(f.en) s.en=f.en; if(f.on) s.on=f.on; if(f.at) s.at=f.at; if(f.k) s.k=f.k; nfix++; } });
       log(`🧐 Editor improved ${nfix} scenes`); }catch(e){ log("🧐 Editor skipped: "+e.message); } }
+  const PK_=ideaPack(); if(PK_&&PK_.title) plan.title=PK_.title; if(PK_&&PK_.thumb) plan.screen_title=PK_.thumb;
   P.meta={title:cleanText(plan.title||P.topic),description:cleanText(plan.description||"")+sourceLines(),tags:plan.tags||[],screen_title:plan.screen_title||P.topic,screen_sub:plan.screen_sub||"",bible:plan.visual_bible||"",cast:(plan.cast||[]).filter(c=>c&&c.id&&c.look).slice(0,4)};
   P.scenes=scenes.map(s=>({id:uid(),hi:String(s.hi).trim(),en:String(s.en||"").trim(),on:cleanText(s.on).split(/\s+/).slice(0,s.k==="quote"?9:6).join(" "),at:String(s.at||"").trim(),k:String(s.k||"").toLowerCase(),mood:String(s.mood||"calm").toLowerCase(),beats:[]}));
   log(`✍️ Script: ${P.scenes.length} scenes — "${P.meta.title}"`);
