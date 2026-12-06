@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.23</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.24</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -733,7 +733,7 @@ ${styleBrief()}
 ${CRAFT}
 ${notesFor()}
 Plan the most gripping, informative version. Pick the best angle, write 3 possible hooks and choose the strongest, list the open loops, and split the video into ${nParts} part(s).
-Return ONLY JSON: {"title":"catchy English YouTube title, max 70 chars","description":"English YouTube description: 3 short paragraphs + 5 hashtags","tags":["12-15 English tags"],"screen_title":"2-5 word English title shown on screen","screen_sub":"short English line under it","visual_bible":"English: fixed looks for recurring places and objects (era, colours, materials)","cast":[{"id":"A","name":"short name","look":"EXACT fixed look in English, 20-30 words: gender, age, face, hair, skin tone, build, outfit with colours. Adults unless the story is about children"}],"angle":"one line","hook":"the chosen hook idea","loops":["question raised → where it is answered"],"parts":[{"scenes":${per},"covers":"what this part explains, which facts and stories it uses, and how it ends"}]}`);
+Return ONLY JSON: {"title":"catchy English YouTube title, max 70 chars, that clearly names the topic (${P.topic})","description":"English YouTube description about ${P.topic}: 3 short paragraphs + 5 hashtags","tags":["12-15 English tags"],"screen_title":"2-5 word English title shown on screen","screen_sub":"short English line (max 8 words) shown under the topic name, a plain fact about ${P.topic}, no made-up phrases","visual_bible":"English: fixed looks for recurring places and objects (era, colours, materials)","cast":[{"id":"A","name":"short name","look":"EXACT fixed look in English, 20-30 words: gender, age, face, hair, skin tone, build, outfit with colours. Adults unless the story is about children"}],"angle":"one line","hook":"the chosen hook idea","loops":["question raised → where it is answered"],"parts":[{"scenes":${per},"covers":"what this part explains, which facts and stories it uses, and how it ends"}]}`);
   const parts_=(plan.parts&&plan.parts.length?plan.parts:[{scenes:n,covers:"the whole video"}]); let scenes=[];
   for(const [k,pt] of parts_.entries()){
     if(STOP) throw new Error("paused");
@@ -1729,7 +1729,7 @@ async function makeThumb(){
   const S=allStyles()[P.style]||ST(), T=S.text, [W,H]=P.format==="9:16"?[1080,1920]:[1280,720], c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
   const bm=await createImageBitmap(pick.img); drawPic(g,bm,W,H,{s:1.05,x:0,y:0,r:0},(S.fx||{}).grade); bm.close&&bm.close();
   const gr=g.createLinearGradient(0,H*0.35,0,H); gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(1,"rgba(0,0,0,.78)"); g.fillStyle=gr; g.fillRect(0,0,W,H);
-  const words=String((P.meta&&P.meta.screen_title)||P.topic).toUpperCase().split(/\s+/), fs=Math.round(Math.min(W,H)*(P.format==="9:16"?0.12:0.14));
+  const words=String(P.topic||(P.meta&&P.meta.screen_title)||"").toUpperCase().split(/\s+/), fs=Math.round(Math.min(W,H)*(P.format==="9:16"?0.12:0.14));
   g.font=`${T.f===F.pixel?Math.round(fs*0.55):fs}px ${T.f}`; g.textAlign="center"; g.textBaseline="middle"; g.lineJoin="round";
   const lines=[]; let l=""; words.forEach(w=>{ const tt=l?l+" "+w:w; if(g.measureText(tt).width>W*0.9&&l){ lines.push(l); l=w; } else l=tt; }); if(l) lines.push(l);
   const lh=fs*1.08, y0=H*(P.format==="9:16"?0.7:0.66)-(lines.length-1)*lh/2;
