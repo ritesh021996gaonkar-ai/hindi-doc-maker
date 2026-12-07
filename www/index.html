@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.29</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.30</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -948,13 +948,15 @@ NEVER: words, letters, numbers, signatures or logos inside pictures; a hand, arm
 Also choose how the camera moves to match the MEANING of the words:
 push_in (focus, important detail), pull_out (reveal something big), pan_left/pan_right (travel, time passing, a line of things), tilt_up (rise, growth, tall things, hope), tilt_down (fall, decline, digging, sadness), punch (sudden shock, big number, "but"), shake (war, earthquake, fear), drift (calm, mysterious, slow), orbit (wonder, a monument).
 "e" = 1 if this beat contains the most important word of the scene (gets a zoom punch), else 0.
+Also choose a VISUAL EFFECT "fx" that matches the situation of the beat and adds depth (use "none" when nothing fits — don't overuse):
+rain (rain, storm, sadness), snow (snow, cold mountains), fire (fire, burning, war, yagna, lamps), smoke (smoke, ruins, battle aftermath, mystery), fog (mystery, early morning, ghosts), dust (desert, old times, crumbling places), lightning (storm, shock, anger of gods, danger), sunrays (hope, temples, sunrise, discovery), divine (gods, miracles, blessings), night (night, secret, crime), warm (memories, festivals, happy past), cold (death, loneliness, cold facts), danger (threat, murder, tension, countdown), water (sea, river, underwater, floods), sparks (technology, science, energy, invention).
 Scenes: ${JSON.stringify(list)}
-Return ONLY JSON: {"scenes":[{"i":1,"beats":[{"k":1,"p":"English picture description, 20-40 words","who":["A"],"refs":[],"m":"push_in","e":0}]}]}`;
+Return ONLY JSON: {"scenes":[{"i":1,"beats":[{"k":1,"p":"English picture description, 20-40 words","who":["A"],"refs":[],"m":"push_in","e":0,"fx":"none"}]}]}`;
     let r=null; try{ r=await askJSON(prompt,"text",0.7); }catch(e){ log("🧠 Picture plan: "+e.message); }
     for(const s of g){ const rs=r&&(r.scenes||[]).find(x=>+x.i===P.scenes.indexOf(s)+1);
       s.beats.forEach((b,k)=>{ const rb=rs&&(rs.beats||[]).find(x=>+x.k===k+1)||(rs&&rs.beats&&rs.beats[k]);
         b.p=(rb&&rb.p)||b.p||`${s.en}${s.beats.length>1?` — ${["wide shot","close-up detail","different angle","symbolic picture"][k%4]}`:""}`;
-        b.m=MOTIONS.includes(rb&&rb.m)?rb.m:motionFromWords(b.text,k,s.mood); b.e=rb&&+rb.e?1:0; b.who=Array.isArray(rb&&rb.who)?rb.who.map(String):[]; b.refs=Array.isArray(rb&&rb.refs)?rb.refs.map(String).filter(id=>projRefs().some(r=>r.id===id)):[]; }); }
+        b.m=MOTIONS.includes(rb&&rb.m)?rb.m:motionFromWords(b.text,k,s.mood); b.e=rb&&+rb.e?1:0; b.fx=SFX_KINDS.includes(rb&&rb.fx)?rb.fx:fxFromWords(b.text+" "+b.p,s.mood); b.who=Array.isArray(rb&&rb.who)?rb.who.map(String):[]; b.refs=Array.isArray(rb&&rb.refs)?rb.refs.map(String).filter(id=>projRefs().some(r=>r.id===id)):[]; }); }
     done+=g.length; status(`🧠 Planning pictures… ${done}/${todo.length} scenes`); setBar(done/todo.length);
   });
   await saveProj();
@@ -1413,6 +1415,54 @@ function drawTrans(g,W,H,type,p,pb,pc,cb,cc,filter){ const e=ease(p);
     default: D(cb,cc); } }
 function drawPic(g,bm,W,H,c,filter){ if(!bm) return; const iw=bm.videoWidth||bm.width, ih=bm.videoHeight||bm.height; if(!iw||!ih) return; const sc=Math.max(W/iw,H/ih)*c.s, w=iw*sc, h=ih*sc;
   g.save(); g.translate(W/2+c.x*W,H/2+c.y*H); if(c.r) g.rotate(c.r); if(filter&&filter!=="none") g.filter=filter; g.drawImage(bm,-w/2,-h/2,w,h); g.restore(); }
+/* ---------- 🌧️ scene effects: chosen per picture to match what is happening ---------- */
+const SFX_KINDS=["none","rain","snow","fire","smoke","fog","dust","lightning","sunrays","divine","night","warm","cold","danger","water","sparks"];
+function fxFromWords(t,mood){ t=String(t||"").toLowerCase();
+  const R=[["rain",/rain|storm|monsoon|बारिश|बरसात|तूफ़ान|तूफान/],["snow",/snow|himalaya|glacier|बर्फ/],["fire",/fire|burn|flame|yagna|lamp|diya|आग|जल रह|जला|लपट|दीया|यज्ञ/],["lightning",/lightning|thunder|बिजली|गरज/],
+   ["divine",/\bgod\b|goddess|shiva|vishnu|krishna|hanuman|rama?\b|deity|miracle|भगवान|देव|शिव|विष्णु|कृष्ण|हनुमान|राम|चमत्कार|आशीर्वाद/],["water",/\bsea\b|ocean|river|underwater|flood|समुद्र|नदी|बाढ़|पानी/],
+   ["smoke",/smoke|ruin|aftermath|धुआं|धुआँ|खंडहर/],["sparks",/technology|machine|electric|rocket|robot|invent|science|तकनीक|मशीन|बिजली|रॉकेट|आविष्कार/],["danger",/murder|kill|blood|threat|attack|हत्या|मार|खून|हमला|खतरा/],
+   ["night",/night|dark|midnight|रात|अंधेर/],["dust",/desert|sand|ancient|रेगिस्तान|रेत|प्राचीन/],["sunrays",/sunrise|dawn|temple|hope|सूरज|सुबह|मंदिर|उम्मीद/]];
+  for(const [k,re] of R) if(re.test(t)) return k;
+  return /mystery|dark|sad/.test(mood||"")?"fog":"none"; }
+const SFX={};
+function sfxPool(kind,W,H){ if(SFX[kind]&&SFX[kind].W===W) return SFX[kind].p; const n={rain:140,snow:90,fire:45,smoke:9,fog:8,dust:45,divine:40,water:30,sparks:35}[kind]||0, R=Math.random;
+  const p=Array.from({length:n},()=>({x:R()*W,y:R()*H,v:R(),r:R(),a:R()*6})); SFX[kind]={W,p}; return p; }
+function drawSceneFX(g,kind,W,H,dt,t,lt,al){ if(!kind||kind==="none"||al<=0) return; const p=sfxPool(kind,W,H), U=Math.min(W,H)/1080, wrap=o=>{ if(o.y>H+40) { o.y=-40; o.x=Math.random()*W; } if(o.y<-H*0.3){ o.y=H+40; o.x=Math.random()*W; } if(o.x>W+40) o.x=-40; if(o.x<-40) o.x=W+40; };
+  g.save(); g.globalAlpha=al;
+  const tint=(c,a,mode="source-over")=>{ g.save(); g.globalCompositeOperation=mode; g.globalAlpha=al*a; g.fillStyle=c; g.fillRect(0,0,W,H); g.restore(); };
+  const edge=(c,a)=>{ const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.72); gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(1,c); g.save(); g.globalAlpha=al*a; g.fillStyle=gr; g.fillRect(0,0,W,H); g.restore(); };
+  switch(kind){
+    case "rain": tint("#0a1a2e",0.22); g.strokeStyle="rgba(210,225,255,.6)"; g.lineWidth=2.4*U; g.beginPath();
+      for(const o of p){ const sp=(1400+o.v*900)*U; o.y+=sp*dt; o.x+=sp*0.18*dt; wrap(o); const L=(26+o.r*30)*U; g.moveTo(o.x,o.y); g.lineTo(o.x-L*0.18,o.y-L); } g.stroke(); break;
+    case "snow": tint("#cfe3ff",0.08,"screen"); g.fillStyle="#fff";
+      for(const o of p){ o.y+=(40+o.v*70)*U*dt; o.x+=Math.sin(t*0.8+o.a)*20*U*dt; wrap(o); g.globalAlpha=al*(0.6+o.r*0.4); g.beginPath(); g.arc(o.x,o.y,(2.5+o.r*4.5)*U,0,7); g.fill(); } break;
+    case "fire": { const f=0.75+0.25*Math.sin(t*9)*Math.sin(t*5.3), gr=g.createLinearGradient(0,H,0,H*0.45); gr.addColorStop(0,`rgba(255,110,20,${0.45*f})`); gr.addColorStop(1,"rgba(255,80,0,0)");
+      g.save(); g.globalCompositeOperation="screen"; g.fillStyle=gr; g.fillRect(0,0,W,H); g.restore(); tint("#ff7a1a",0.07*f,"overlay");
+      g.globalCompositeOperation="screen"; for(const o of p){ o.y-=(120+o.v*220)*U*dt; o.x+=Math.sin(t*3+o.a)*40*U*dt; wrap(o); g.globalAlpha=al*(0.4+0.6*Math.abs(Math.sin(t*6+o.a)))*(o.y/H); g.fillStyle=o.r>0.6?"#ffd27a":"#ff8a2a"; g.beginPath(); g.arc(o.x,o.y,(1.5+o.r*3)*U,0,7); g.fill(); } break; }
+    case "smoke": case "fog": for(const o of p){ o.y-=(kind==="smoke"?40:6)*U*dt*(0.5+o.v); o.x+=(kind==="smoke"?8:18)*U*dt*(o.r-0.5); wrap(o);
+        const rr=(kind==="smoke"?260:380)*U*(0.6+o.r), gr=g.createRadialGradient(o.x,o.y,0,o.x,o.y,rr); const c=kind==="smoke"?"90,90,95":"205,215,230"; gr.addColorStop(0,`rgba(${c},${kind==="smoke"?0.32:0.16})`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(o.x-rr,o.y-rr,rr*2,rr*2); }
+      if(kind==="smoke") tint("#2a2622",0.12); break;
+    case "dust": tint("#c9a46a",0.1,"overlay"); g.fillStyle="#ffe9c2";
+      for(const o of p){ o.x+=(30+o.v*50)*U*dt; o.y+=Math.sin(t+o.a)*10*U*dt; wrap(o); g.globalAlpha=al*(0.3+o.r*0.45); g.beginPath(); g.arc(o.x,o.y,(2+o.r*3.5)*U,0,7); g.fill(); } break;
+    case "lightning": { tint("#0b1430",0.25); const ph=(t*0.9)%3.1, fl=ph<0.08?1:ph>0.16&&ph<0.22?0.6:0; if(fl){ tint("#e8f0ff",0.55*fl,"screen");
+        g.strokeStyle=`rgba(230,240,255,${0.9*fl})`; g.lineWidth=4*U; g.shadowColor="#9ecbff"; g.shadowBlur=30*U; let x=W*(0.3+0.4*((Math.floor(t*0.9/3.1)*0.37)%1)), y=0; g.beginPath(); g.moveTo(x,y); while(y<H*0.55){ x+=(Math.random()-0.5)*80*U; y+=40*U; g.lineTo(x,y); } g.stroke(); } break; }
+    case "sunrays": { g.save(); g.globalCompositeOperation="screen"; g.translate(W*0.15,-H*0.05); g.rotate(Math.sin(t*0.15)*0.05);
+      for(let i=0;i<7;i++){ const an=0.25+i*0.13, len=Math.hypot(W,H)*1.1, w=0.035+0.02*Math.sin(t*0.7+i); g.fillStyle=`rgba(255,236,180,${0.09+0.05*Math.sin(t*0.9+i*1.7)})`; g.beginPath(); g.moveTo(0,0); g.lineTo(Math.cos(an-w)*len,Math.sin(an-w)*len); g.lineTo(Math.cos(an+w)*len,Math.sin(an+w)*len); g.closePath(); g.fill(); }
+      g.restore(); tint("#ffcf7a",0.08,"overlay"); break; }
+    case "divine": { const pu=0.8+0.2*Math.sin(t*2), gr=g.createRadialGradient(W/2,H*0.4,0,W/2,H*0.4,Math.max(W,H)*0.6); gr.addColorStop(0,`rgba(255,215,120,${0.5*pu})`); gr.addColorStop(1,"rgba(255,200,90,0)");
+      g.save(); g.globalCompositeOperation="screen"; g.fillStyle=gr; g.fillRect(0,0,W,H);
+      for(const o of p){ o.y-=(20+o.v*40)*U*dt; wrap(o); g.globalAlpha=al*(0.3+0.6*Math.abs(Math.sin(t*3+o.a))); g.fillStyle="#fff2c4"; g.beginPath(); g.arc(o.x,o.y,(2+o.r*3.5)*U,0,7); g.fill(); } g.restore(); break; }
+    case "night": tint("#06122e",0.35,"multiply"); tint("#0a1a40",0.12); edge("rgba(0,0,10,1)",0.55); break;
+    case "warm": tint("#ffb057",0.16,"overlay"); tint("#ff9a3c",0.06,"screen"); edge("rgba(60,25,0,1)",0.35); break;
+    case "cold": tint("#5a7fb0",0.2,"color"); tint("#0d1d33",0.12); edge("rgba(0,8,20,1)",0.4); break;
+    case "danger": { const pu=0.5+0.5*Math.sin(t*5.5); edge("rgba(150,0,0,1)",0.45+0.35*pu); tint("#3a0000",0.1); break; }
+    case "water": { tint("#0f5b6e",0.16,"overlay"); g.save(); g.globalCompositeOperation="screen"; g.strokeStyle="rgba(170,235,255,.10)"; g.lineWidth=3*U;
+      for(let i=0;i<9;i++){ g.beginPath(); for(let x=0;x<=W;x+=20*U){ const y=H*(i/9)+Math.sin(x*0.012/U+t*1.5+i)*14*U; x?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); }
+      g.fillStyle="rgba(220,250,255,.35)"; for(const o of p){ o.y-=(50+o.v*80)*U*dt; o.x+=Math.sin(t*2+o.a)*12*U*dt; wrap(o); g.beginPath(); g.arc(o.x,o.y,(2+o.r*4)*U,0,7); g.fill(); } g.restore(); break; }
+    case "sparks": g.save(); g.globalCompositeOperation="screen"; for(const o of p){ o.x+=(o.v-0.5)*260*U*dt; o.y+=(o.r-0.5)*260*U*dt; wrap(o); const tw=Math.abs(Math.sin(t*5+o.a));
+        g.globalAlpha=al*tw*0.8; g.fillStyle=o.r>0.5?"#7fe9ff":"#ffffff"; g.shadowColor="#3ad0ff"; g.shadowBlur=14*U; g.beginPath(); g.arc(o.x,o.y,(2.5+o.r*3)*U,0,7); g.fill(); } g.restore(); tint("#1a3a6a",0.08,"overlay"); break;
+  }
+  g.restore(); }
 /* living-picture particles */
 function makeParticles(kind,W,H){ const n=kind==="fog"?7:kind==="scan"||kind==="scratch"||kind==="paper"||kind==="vhs"?0:kind==="none"?0:kind==="stars"?70:40; return Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:kind==="fog"?W*(0.25+Math.random()*0.3):1+Math.random()*(kind==="sparkle"?3:2.5),vx:(Math.random()-0.5)*(kind==="fog"?14:10),vy:kind==="chalk"?6+Math.random()*10:-(2+Math.random()*8),a:Math.random()*Math.PI*2})); }
 let GRAIN=null;
@@ -1666,6 +1716,7 @@ async function renderVideo(PREV){
       const ty=prev&&prev._bm&&prev!==cur?(prev.s!==cur.s?TRS:TRP):"cut", p=(tt-cur.a)/TRL;
       try{ if(ty!=="cut"&&p>=0&&p<1&&cur._bm) drawTrans(g,W,H,ty,p,prev._bm,camAt(prev),bm,c,FX.grade); else drawPic(g,bm,W,H,c,FX.grade); }catch(e){} }
     if(liv&&FX.flick){ const f=(Math.sin(tt*17)+Math.sin(tt*29.3))*0.5; g.fillStyle=`rgba(0,0,0,${clamp(0.05*FX.flick+f*0.04*FX.flick,0,0.2)})`; g.fillRect(0,0,W,H); }
+    if(liv&&cur.b){ const k=cur.b.fx==null?fxFromWords(cur.b.text+" "+(cur.b.p||""),cur.s.mood):cur.b.fx, same=prev&&prev!==cur&&prev.b&&prev.b.fx===k, al=same?1:clamp((tt-cur.a)/0.35); try{ drawSceneFX(g,k,W,H,dt,tt,tt-cur.a,al); }catch(e){} }
     drawParticles(g,parts_,liv?FX.p||"none":"none",W,H,dt,tt);
     vignette(g,W,H,/paper|chalk|highlight/.test(T.box)||S.music==="playful"?0.2:0.42);
     if(FX.bars&&P.format!=="9:16"){ g.fillStyle="#000"; g.fillRect(0,0,W,H*0.06); g.fillRect(0,H*0.94,W,H*0.06); }
