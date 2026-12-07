@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.24</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.25</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -621,9 +621,11 @@ Return ONLY JSON: {"ideas":[{"topic":"short English topic for the video","hook":
     r=parseJSON(parts(j).map(p=>p.text||"").join("")); grounded=true;
     const gm=j.candidates&&j.candidates[0]&&j.candidates[0].groundingMetadata; src=((gm&&gm.groundingChunks)||[]).map(c=>c.web&&c.web.title).filter(Boolean); }
   catch(e){ log("💡 Google research not available on this key — using Gemini's own knowledge"); }
-  try{ if(!r||!(r.ideas||[]).length) r=await askJSON(ask,"smart",1);
+  let viaClaude=false;
+  try{ if(!r||!(r.ideas||[]).length){ try{ r=await askJSON(ask,"smart",1); }
+      catch(ge){ if(!$("claudeKey").value.trim()) throw ge; log("💡 Gemini not available ("+String(ge.message).slice(0,60)+") → finding ideas with Claude"); box.innerHTML=`<p class="muted">✨ Gemini is out — finding ideas with Claude…</p>`; r=await claudeJSON(ask); viaClaude=true; } }
     window._ideas=r.ideas||[];
-    box.innerHTML=`<p class="muted">${grounded?`🔎 Researched on Google${src.length?` (${[...new Set(src)].slice(0,4).map(esc).join(", ")}…)`:""}`:"🧠 From Gemini's knowledge"} — tap one to use it:</p>`+window._ideas.map((x,i)=>`<div class="scene" onclick="useIdea(${i})"><b>➕ ${esc(x.topic)}</b><div class="hi" style="font-size:14px">😮 ${esc(x.hook||"")}</div><div class="muted">${esc(x.why||"")}${x.source?` · 📚 ${esc(x.source)}`:""}</div></div>`).join("")+`<button class="small sec" onclick="ideas()">🔄 More ideas</button>`;
+    box.innerHTML=`<p class="muted">${grounded?`🔎 Researched on Google${src.length?` (${[...new Set(src)].slice(0,4).map(esc).join(", ")}…)`:""}`:viaClaude?"✨ From Claude's knowledge (Gemini credit is out)":"🧠 From Gemini's knowledge"} — tap one to use it:</p>`+window._ideas.map((x,i)=>`<div class="scene" onclick="useIdea(${i})"><b>➕ ${esc(x.topic)}</b><div class="hi" style="font-size:14px">😮 ${esc(x.hook||"")}</div><div class="muted">${esc(x.why||"")}${x.source?` · 📚 ${esc(x.source)}`:""}</div></div>`).join("")+`<button class="small sec" onclick="ideas()">🔄 More ideas</button>`;
   }catch(e){ box.innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
 function useIdea(i){ const x=window._ideas[i]; if(!x) return; $("topic").value=x.hook?`${x.topic} — ${x.hook}`:x.topic; saveSettings(); $("ideaBox").innerHTML=`<div class="info">✅ Topic set. The surprising fact is included so the research and script build the video around it. Tap 🚀 when ready.</div>`; window.scrollTo({top:0,behavior:"smooth"}); }
 
