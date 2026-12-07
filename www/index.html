@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.28</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.30</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -235,7 +235,7 @@ details summary{cursor:pointer;font-weight:700}
  <select id="music"><option value="auto">🎵 Made by the app to match the style (copyright-free)</option><option value="file">My own music file</option><option value="off">No music</option></select>
  <input type="file" id="musicFile" accept="audio/*" style="margin-top:8px">
  <label>Music volume</label><input type="range" id="musicVol" min="0" max="40" value="12">
- <div class="chk"><input type="checkbox" id="sfx" checked><label for="sfx">🔊 Soft whoosh between scenes</label></div>
+ <div class="chk"><input type="checkbox" id="sfx" checked><label for="sfx">🔊 Sound effects (whoosh between scenes + hit sounds)</label></div>
  <div class="chk"><input type="checkbox" id="fx" checked><label for="fx">✨ Living-picture effects (floating dust, sparkles, fog — no shaking or pulsing)</label></div>
 </div>
 <div class="card">
@@ -575,8 +575,9 @@ function rank(list,kind){ const bad=/embed|live|native-audio|computer|robotics|g
 function headOf(topic,alt){ let t=String(topic||"").split(/\s*[:—–|]\s*|\s+-\s+/)[0].replace(/^["'“]+|["'”.!?]+$/g,"").trim();
   if(!t||t.split(/\s+/).length>4){ const a=String(alt||"").trim(); if(a&&a.split(/\s+/).length<=5) return a; t=(t||a).split(/\s+/).slice(0,4).join(" "); } return t; }
 /* line under the heading: the reason/why from the topic (the part after ":" / "—"), else the AI line */
-function subOf(topic,alt){ const m=String(topic||"").match(/\s*[:—–|]\s*|\s+-\s+/); let t=m?String(topic).slice(m.index+m[0].length).replace(/["'”]+$/g,"").trim():"";
-  if(!t) t=String(alt||"").trim(); return t; }
+function subOf(topic,alt){ const wc=x=>x.split(/\s+/).filter(Boolean).length, m=String(topic||"").match(/\s*[:—–|]\s*|\s+-\s+/);
+  let t=m?String(topic).slice(m.index+m[0].length).replace(/["'”.]+$/g,"").trim():""; const a=String(alt||"").replace(/[.]+$/,"").trim();
+  if(!t||wc(t)>7) t=a&&wc(a)<=8?a:(t||a); if(wc(t)>7) t=t.split(/\s+/).slice(0,6).join(" ")+"…"; return t; }
 /* Gemini credit out → do text/picture-reading jobs with Claude instead (same answer shape) */
 let GEM_OUT=false;
 function claudeCan(kind,body){ return kind!=="image"&&!!$("claudeKey").value.trim()&&!JSON.stringify(body.contents||[]).includes('"file_data"'); }
@@ -754,7 +755,7 @@ ${styleBrief()}
 ${CRAFT}
 ${notesFor()}
 Plan the most gripping, informative version. Pick the best angle, write 3 possible hooks and choose the strongest, list the open loops, and split the video into ${nParts} part(s).
-Return ONLY JSON: {"title":"catchy English YouTube title, max 70 chars, that clearly names the topic (${P.topic})","description":"English YouTube description about ${P.topic}: 3 short paragraphs + 5 hashtags","tags":["12-15 English tags"],"screen_title":"the MAIN name of ${P.topic} like a movie title, 1-4 words, using the topic's own words (e.g. \"The Stoneman\", \"Taj Mahal\", \"Chandrayaan 3\")","screen_sub":"short English line (max 8 words) under the name: WHY this topic is interesting — its reason or mystery, a plain fact about ${P.topic}","visual_bible":"English: fixed looks for recurring places and objects (era, colours, materials)","cast":[{"id":"A","name":"short name","look":"EXACT fixed look in English, 20-30 words: gender, age, face, hair, skin tone, build, outfit with colours. Adults unless the story is about children"}],"angle":"one line","hook":"the chosen hook idea","loops":["question raised → where it is answered"],"parts":[{"scenes":${per},"covers":"what this part explains, which facts and stories it uses, and how it ends"}]}`);
+Return ONLY JSON: {"title":"catchy English YouTube title, max 70 chars, that clearly names the topic (${P.topic})","description":"English YouTube description about ${P.topic}: 3 short paragraphs + 5 hashtags","tags":["12-15 English tags"],"screen_title":"the MAIN name of ${P.topic} like a movie title, 1-4 words, using the topic's own words (e.g. \"The Stoneman\", \"Taj Mahal\", \"Chandrayaan 3\")","screen_sub":"VERY short English line (4-7 words) under the name: WHY this topic is interesting, e.g. \"363 people died for trees\"","visual_bible":"English: fixed looks for recurring places and objects (era, colours, materials)","cast":[{"id":"A","name":"short name","look":"EXACT fixed look in English, 20-30 words: gender, age, face, hair, skin tone, build, outfit with colours. Adults unless the story is about children"}],"angle":"one line","hook":"the chosen hook idea","loops":["question raised → where it is answered"],"parts":[{"scenes":${per},"covers":"what this part explains, which facts and stories it uses, and how it ends"}]}`);
   const parts_=(plan.parts&&plan.parts.length?plan.parts:[{scenes:n,covers:"the whole video"}]); let scenes=[];
   for(const [k,pt] of parts_.entries()){
     if(STOP) throw new Error("paused");
@@ -947,13 +948,15 @@ NEVER: words, letters, numbers, signatures or logos inside pictures; a hand, arm
 Also choose how the camera moves to match the MEANING of the words:
 push_in (focus, important detail), pull_out (reveal something big), pan_left/pan_right (travel, time passing, a line of things), tilt_up (rise, growth, tall things, hope), tilt_down (fall, decline, digging, sadness), punch (sudden shock, big number, "but"), shake (war, earthquake, fear), drift (calm, mysterious, slow), orbit (wonder, a monument).
 "e" = 1 if this beat contains the most important word of the scene (gets a zoom punch), else 0.
+Also choose a RETENTION EDIT "hit" for the beat — a short editing effect with a sound, used on key moments to keep viewers watching (about 1 beat in 4; "none" for the rest; never two hits in a row):
+impact (big number, shocking fact, "but…" — flash + zoom punch + boom), crash (fast zoom in to focus on a detail), reveal (blur-to-sharp reveal of the answer or the big thing), glitch (twist, secret, "something was wrong"), heartbeat (tension, danger coming, suspense), shake (explosion, war, earthquake, attack), freeze (freeze-frame snapshot on a person or key moment).
 Scenes: ${JSON.stringify(list)}
-Return ONLY JSON: {"scenes":[{"i":1,"beats":[{"k":1,"p":"English picture description, 20-40 words","who":["A"],"refs":[],"m":"push_in","e":0}]}]}`;
+Return ONLY JSON: {"scenes":[{"i":1,"beats":[{"k":1,"p":"English picture description, 20-40 words","who":["A"],"refs":[],"m":"push_in","e":0,"hit":"none"}]}]}`;
     let r=null; try{ r=await askJSON(prompt,"text",0.7); }catch(e){ log("🧠 Picture plan: "+e.message); }
     for(const s of g){ const rs=r&&(r.scenes||[]).find(x=>+x.i===P.scenes.indexOf(s)+1);
       s.beats.forEach((b,k)=>{ const rb=rs&&(rs.beats||[]).find(x=>+x.k===k+1)||(rs&&rs.beats&&rs.beats[k]);
         b.p=(rb&&rb.p)||b.p||`${s.en}${s.beats.length>1?` — ${["wide shot","close-up detail","different angle","symbolic picture"][k%4]}`:""}`;
-        b.m=MOTIONS.includes(rb&&rb.m)?rb.m:motionFromWords(b.text,k,s.mood); b.e=rb&&+rb.e?1:0; b.who=Array.isArray(rb&&rb.who)?rb.who.map(String):[]; b.refs=Array.isArray(rb&&rb.refs)?rb.refs.map(String).filter(id=>projRefs().some(r=>r.id===id)):[]; }); }
+        b.m=MOTIONS.includes(rb&&rb.m)?rb.m:motionFromWords(b.text,k,s.mood); b.e=rb&&+rb.e?1:0; b.hit=HIT_KINDS.includes(rb&&rb.hit)?rb.hit:undefined; b.who=Array.isArray(rb&&rb.who)?rb.who.map(String):[]; b.refs=Array.isArray(rb&&rb.refs)?rb.refs.map(String).filter(id=>projRefs().some(r=>r.id===id)):[]; }); }
     done+=g.length; status(`🧠 Planning pictures… ${done}/${todo.length} scenes`); setBar(done/todo.length);
   });
   await saveProj();
@@ -1412,6 +1415,37 @@ function drawTrans(g,W,H,type,p,pb,pc,cb,cc,filter){ const e=ease(p);
     default: D(cb,cc); } }
 function drawPic(g,bm,W,H,c,filter){ if(!bm) return; const iw=bm.videoWidth||bm.width, ih=bm.videoHeight||bm.height; if(!iw||!ih) return; const sc=Math.max(W/iw,H/ih)*c.s, w=iw*sc, h=ih*sc;
   g.save(); g.translate(W/2+c.x*W,H/2+c.y*H); if(c.r) g.rotate(c.r); if(filter&&filter!=="none") g.filter=filter; g.drawImage(bm,-w/2,-h/2,w,h); g.restore(); }
+/* ---------- 💥 retention hits: short edit effects + sound on key moments (like top YouTube editors) ---------- */
+const HIT_KINDS=["none","impact","crash","reveal","glitch","heartbeat","shake","freeze"];
+function hitOf(b,s,k){ if(HIT_KINDS.includes(b.hit)) return b.hit; if(b.m==="shake") return "shake"; if(b.e||b.m==="punch") return "impact"; return k===0&&/shock|mystery/.test(s.mood||"")?"reveal":"none"; }
+function hitCam(kind,lt){ const o={s:1,x:0,y:0,blur:0,flash:0,glitch:0,freeze:0}, n=(f,ph)=>Math.sin(lt*f+ph)*Math.sin(lt*f*1.7+ph*2);
+  switch(kind){
+    case "impact": { const d=Math.exp(-lt*7); o.s=1+0.13*d; o.x=n(70,1)*0.014*Math.exp(-lt*9); o.y=n(83,2)*0.014*Math.exp(-lt*9); o.flash=clamp(1-lt/0.14)*0.75; o.glitch=lt<0.09?0.6:0; break; }
+    case "crash": { const p=clamp(lt/0.22); o.s=1+0.3*easeOut(p); o.blur=p<1?(1-p)*7:0; break; }
+    case "reveal": { const p=clamp(lt/0.75); o.s=1.28-0.28*easeOut(p); o.blur=(1-easeOut(p))*16; o.flash=clamp(1-lt/0.1)*0.35; break; }
+    case "glitch": o.glitch=lt<0.4?(lt<0.12||(lt>0.22&&lt<0.3)?1:0.35):0; o.x=o.glitch?(Math.random()-0.5)*0.02:0; break;
+    case "heartbeat": { const b1=Math.exp(-Math.pow((lt-0.05)/0.07,2)), b2=Math.exp(-Math.pow((lt-0.38)/0.07,2)); o.s=1+0.07*b1+0.05*b2; break; }
+    case "shake": { const a=0.011*(0.6+0.4*Math.exp(-lt*1.5)); o.x=n(55,0)*a; o.y=n(61,3)*a; o.s=1.03; break; }
+    case "freeze": if(lt>0.12&&lt<1.0){ o.freeze=Math.min(1,(lt-0.12)/0.08)*Math.min(1,(1.0-lt)/0.1); } o.flash=lt>0.12&&lt<0.2?0.8:0; break; }
+  return o; }
+function drawHitPost(g,o,W,H,U){
+  if(o.glitch){ const k=o.glitch; for(let i=0;i<7;i++){ const y=Math.random()*H, h=H*(0.015+Math.random()*0.07); g.drawImage(g.canvas,0,y,W,h,(Math.random()-0.5)*W*0.1*k,y,W,h); }
+    g.save(); g.globalAlpha=0.5*k; g.globalCompositeOperation="lighter"; g.drawImage(g.canvas,W*0.012*k,0,W,H,0,0,W,H); g.restore(); }
+  if(o.freeze){ const f=o.freeze, m=Math.round(W*0.06*f); g.save(); g.globalAlpha=f; g.fillStyle="#f4f1ea"; g.fillRect(0,0,W,m); g.fillRect(0,H-m*1.8,W,m*1.8); g.fillRect(0,0,m,H); g.fillRect(W-m,0,m,H);
+    g.strokeStyle="rgba(0,0,0,.25)"; g.lineWidth=3*U; g.strokeRect(m,m,W-2*m,H-m*2.8); g.restore(); }
+  if(o.flash>0){ g.save(); g.globalAlpha=o.flash; g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.restore(); } }
+/* synthesized hit sounds */
+function hitBuf(ctx,kind){ const sr=ctx.sampleRate, len={impact:1.2,crash:0.5,reveal:1.6,glitch:0.4,heartbeat:0.7,shake:1.2,freeze:0.35}[kind]||0.5, b=ctx.createBuffer(1,Math.floor(sr*len),sr), d=b.getChannelData(0), R=()=>Math.random()*2-1;
+  let lp=0; for(let i=0;i<d.length;i++){ const t=i/sr; let v=0;
+    if(kind==="impact"){ const f=45+90*Math.exp(-t*18); v=Math.sin(2*Math.PI*f*t)*Math.exp(-t*3.2)*0.9+R()*Math.exp(-t*30)*0.5; }
+    else if(kind==="crash"){ lp+=(R()-lp)*(0.05+0.5*t/len); v=lp*Math.sin(Math.PI*t/len)*1.6+Math.sin(2*Math.PI*60*t)*Math.exp(-Math.max(0,t-0.22)*10)*(t>0.22?0.6:0); }
+    else if(kind==="reveal"){ const r=Math.min(1,t/0.8); lp+=(R()-lp)*(0.02+0.35*r); v=t<0.8?lp*r*r*1.4:Math.sin(2*Math.PI*(50+60*Math.exp(-(t-0.8)*15))*t)*Math.exp(-(t-0.8)*3.5)*0.8; }
+    else if(kind==="glitch"){ v=(Math.floor(t*900)%2?1:-1)*(Math.floor(t*37)%3?0.25:0)*(t<0.12||(t>0.22&&t<0.3)?1:0.3)+R()*0.1; }
+    else if(kind==="heartbeat"){ const th=x=>x>0?Math.sin(2*Math.PI*55*x)*Math.exp(-x*22):0; v=(th(t-0.02)+0.8*th(t-0.35))*1.2; }
+    else if(kind==="shake"){ lp+=(R()-lp)*0.015; v=lp*6*Math.min(1,t/0.1)*Math.exp(-t*1.2); }
+    else if(kind==="freeze"){ v=R()*(Math.exp(-t*90)+(t>0.08?Math.exp(-(t-0.08)*70):0))*0.8; }
+    d[i]=Math.max(-1,Math.min(1,v)); }
+  return b; }
 /* living-picture particles */
 function makeParticles(kind,W,H){ const n=kind==="fog"?7:kind==="scan"||kind==="scratch"||kind==="paper"||kind==="vhs"?0:kind==="none"?0:kind==="stars"?70:40; return Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:kind==="fog"?W*(0.25+Math.random()*0.3):1+Math.random()*(kind==="sparkle"?3:2.5),vx:(Math.random()-0.5)*(kind==="fog"?14:10),vy:kind==="chalk"?6+Math.random()*10:-(2+Math.random()*8),a:Math.random()*Math.PI*2})); }
 let GRAIN=null;
@@ -1609,6 +1643,7 @@ async function renderVideo(PREV){
     s.beats.forEach((b,k)=>{ TL.push({s,b,k,a:k===0&&TL.length===0?0:st+b.t0,z:st+(k+1<s.beats.length?s.beats[k+1].t0:d+GAP)}); });
     s._st=st; s._end=st+d+GAP; s._words=words; s._onA=onAnchor(s,words,st,d); s._mv=sceneMove(s,TLi++,CMODE); t+=d+GAP; }
   const BODY=t, TOTAL=PREV?t:t+END;
+  { let last=-9; TL.forEach(x=>{ let k=hitOf(x.b,x.s,x.k); if(k!=="none"&&(x.a-last<2.5||x.a<0.3)) k="none"; if(k!=="none") last=x.a; x._hit=k; }); }   /* 💥 retention hits, at most one every 2.5 s */
   /* 🎬 Kaggle clips replace the pictures they cover */
   const VIDS=[];
   for(let i=0;i<TL.length;i++){ const x=TL[i]; if(!x.b.clip) continue;
@@ -1639,13 +1674,17 @@ async function renderVideo(PREV){
     if($("sfx").checked){ for(const s of sc.slice(1)){ const w0=s._st-0.25; if(w0+0.5<=off||w0>=end) continue;
       const src=ctx.createBufferSource(), bp=ctx.createBiquadFilter(), gg=ctx.createGain(); src.buffer=whooshBuf(ctx); bp.type="bandpass"; const at=base+w0-off;
       bp.frequency.setValueAtTime(400,Math.max(0,at)); bp.frequency.exponentialRampToValueAtTime(3000,Math.max(0.01,at+0.45)); gg.gain.value=0.12; src.connect(bp); bp.connect(gg); gg.connect(out);
-      src.start(base+Math.max(0,w0-off),Math.max(0,off-w0)); } } }
+      src.start(base+Math.max(0,w0-off),Math.max(0,off-w0)); }
+      const HB={}; for(const x of TL){ const k=x._hit; if(!k||k==="none") continue; const h0=x.a-(k==="reveal"?0.8:0), buf=HB[k]||(HB[k]=hitBuf(ctx,k)); if(h0+buf.duration<=off||h0>=end) continue;
+        const src=ctx.createBufferSource(), gg=ctx.createGain(); src.buffer=buf; gg.gain.value=k==="glitch"||k==="freeze"?0.18:0.32; src.connect(gg); gg.connect(out); src.start(base+Math.max(0,h0-off),Math.max(0,off-h0)); } } }
   /* ---- captions ---- */
   const CAPS=$("caps").value, ON_TXT=$("onTxt").checked, TITLE_ON=$("titleOn").checked, TXA=$("txAnim").value;
   for(const s of sc){ if(CAPS==="hi"){ const out=[]; let cur=[]; s._words.forEach(w=>{ cur.push(w); if(cur.length>=5||/[।,.!?]$/.test(w.w)){ out.push(cur); cur=[]; } }); if(cur.length) out.push(cur); s._caps=out.map((ws,i,arr)=>({text:ws.map(w=>w.w).join(" "),a:ws[0].a,b:i+1<arr.length?arr[i+1][0].a:s._end,ws})); }
     else if(CAPS==="en"&&s.en){ const ew=s.en.split(/\s+/), groups=[]; for(let i=0;i<ew.length;i+=7) groups.push(ew.slice(i,i+7).join(" ")); const d=s._end-s._st; s._caps=groups.map((x,i)=>({text:x,a:s._st+d*i/groups.length,b:s._st+d*(i+1)/groups.length})); } else s._caps=[]; }
   const parts_=makeParticles(liv?FX.p||"none":"none",W,H);
-  const U=Math.min(W,H)/1080, M=P.meta||{}; const HEAD=headOf(P.topic,M.screen_title); const SUB=subOf(P.topic,M.screen_sub); const subFit=(sz)=>{ let f=Math.round(sz*U); g.font=`600 ${f}px ${F.pop}`; const w=g.measureText(SUB).width; if(w>W*0.9) { f=Math.max(Math.round(22*U),Math.floor(f*W*0.9/w)); g.font=`600 ${f}px ${F.pop}`; } }; /* intro heading = main part of the topic, like a movie title */
+  const U=Math.min(W,H)/1080, M=P.meta||{}; const HEAD=headOf(P.topic,M.screen_title); const SUB=subOf(P.topic,M.screen_sub); const drawSub=(y)=>{ const V=P.format==="9:16", maxW=W*0.86; let f=Math.round((V?64:52)*U), L=[];
+    for(let k=0;k<8;k++){ g.font=`700 ${f}px ${F.pop}`; L=introLines(g,SUB,g.font,maxW); if(L.length<=2&&Math.max(...L.map(l=>g.measureText(l).width))<=maxW) break; f=Math.round(f*0.9); }
+    g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#fff"; g.shadowColor="#000"; g.shadowBlur=14; L.slice(0,2).forEach((l,i)=>g.fillText(l,W/2,y+i*f*1.2)); }; /* intro heading = main part of the topic, like a movie title */
   /* ---- one frame ---- */
   let bi=0, prev=null, shown=null, lastBm=null;
   function advance(tt){ while(bi<TL.length-1&&TL[bi+1].a<=tt) bi++;
@@ -1659,17 +1698,19 @@ async function renderVideo(PREV){
     const camAt=x=>{ if(x.v) return {s:1.001,x:0,y:0,r:0}; const sc_=x.s, d=Math.max(1,sc_._end-sc_._st); return camera(sc_._mv,(tt-sc_._st)/d,SPD,d); };
     if(cur.v&&cur.v.readyState>=2) bm=cur.v;
     else if(PUP&&cur._bm&&cur.b.rig&&cur.b.rig.length&&puppetOK(P.style,cur.b.rig)){ const ei=Math.floor((tt-cur.s._st)*30), env=cur.s.env&&ei>=0&&ei<cur.s.env.length?cur.s.env[ei]:0; try{ bm=puppetFrame(cur,cur._bm,tt,env,LIPS); }catch(e){} }
-    if(bm){ if(!cur.v) lastBm=cur._bm||bm; const c=camAt(cur);
+    const HO=cur._hit&&cur._hit!=="none"&&tt-cur.a<1.6?hitCam(cur._hit,tt-cur.a):null;
+    if(bm){ if(!cur.v) lastBm=cur._bm||bm; let c=camAt(cur); if(HO) c={...c,s:c.s*HO.s,x:c.x+HO.x,y:c.y+HO.y}; const GR=HO&&HO.blur>0.3?`${FX.grade&&FX.grade!=="none"?FX.grade+" ":""}blur(${HO.blur.toFixed(1)}px)`:FX.grade;
       const ty=prev&&prev._bm&&prev!==cur?(prev.s!==cur.s?TRS:TRP):"cut", p=(tt-cur.a)/TRL;
-      try{ if(ty!=="cut"&&p>=0&&p<1&&cur._bm) drawTrans(g,W,H,ty,p,prev._bm,camAt(prev),bm,c,FX.grade); else drawPic(g,bm,W,H,c,FX.grade); }catch(e){} }
+      try{ if(ty!=="cut"&&p>=0&&p<1&&cur._bm) drawTrans(g,W,H,ty,p,prev._bm,camAt(prev),bm,c,FX.grade); else drawPic(g,bm,W,H,c,GR); }catch(e){} }
+    if(HO){ try{ drawHitPost(g,HO,W,H,U); }catch(e){} }
     if(liv&&FX.flick){ const f=(Math.sin(tt*17)+Math.sin(tt*29.3))*0.5; g.fillStyle=`rgba(0,0,0,${clamp(0.05*FX.flick+f*0.04*FX.flick,0,0.2)})`; g.fillRect(0,0,W,H); }
     drawParticles(g,parts_,liv?FX.p||"none":"none",W,H,dt,tt);
     vignette(g,W,H,/paper|chalk|highlight/.test(T.box)||S.music==="playful"?0.2:0.42);
     if(FX.bars&&P.format!=="9:16"){ g.fillStyle="#000"; g.fillRect(0,0,W,H*0.06); g.fillRect(0,H*0.94,W,H*0.06); }
     /* title: fully visible on the very first frame (good thumbnail), fades out */
     if(TITLE_ON&&tt<5.2&&HEAD){ const out=clamp((5.2-tt)/0.5); g.save(); g.globalAlpha=out; const gr=g.createLinearGradient(0,H*0.25,0,H*0.75); gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(0.5,"rgba(0,0,0,.5)"); gr.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gr; g.fillRect(0,H*0.25,W,H*0.5); g.restore();
-      if(S.intro){ g.save(); g.globalAlpha=out; try{ drawIntro(g,S.intro,HEAD.toUpperCase(),tt,W,H,U,T,P.format==="9:16"); }catch(e){} g.restore(); g.save(); g.globalAlpha=out; if(SUB){ subFit(40); g.textAlign="center"; g.fillStyle="#fff"; g.shadowColor="#000"; g.shadowBlur=12; g.fillText(SUB,W/2,H*0.46+(P.format==="9:16"?190:150)*U); } g.restore(); } else {
-      g.save(); g.globalAlpha=out; { let hs=Math.round((P.format==="9:16"?70:92)*U); g.font=`700 ${hs}px ${T.f}`; const hw=g.measureText(HEAD.toUpperCase()).width*(T.f===F.pixel?0.62:1)+hs*0.9; if(hw>W*0.92) hs=Math.max(Math.round(24*U),Math.floor(hs*W*0.92/hw)); textBox(g,HEAD.toUpperCase(),W/2,H*0.46,hs,T,1,"center"); } if(SUB){ subFit(40); g.textAlign="center"; g.fillStyle="#fff"; g.shadowColor="#000"; g.shadowBlur=12; g.fillText(SUB,W/2,H*0.46+110*U); } g.restore(); } }
+      if(S.intro){ g.save(); g.globalAlpha=out; try{ drawIntro(g,S.intro,HEAD.toUpperCase(),tt,W,H,U,T,P.format==="9:16"); }catch(e){} g.restore(); g.save(); g.globalAlpha=out; if(SUB) drawSub(H*0.46+(P.format==="9:16"?200:155)*U); g.restore(); } else {
+      g.save(); g.globalAlpha=out; { let hs=Math.round((P.format==="9:16"?70:92)*U); g.font=`700 ${hs}px ${T.f}`; const hw=g.measureText(HEAD.toUpperCase()).width*(T.f===F.pixel?0.62:1)+hs*0.9; if(hw>W*0.92) hs=Math.max(Math.round(24*U),Math.floor(hs*W*0.92/hw)); textBox(g,HEAD.toUpperCase(),W/2,H*0.46,hs,T,1,"center"); } if(SUB) drawSub(H*0.46+(P.format==="9:16"?120:110)*U); g.restore(); } }
     const s=cur.s, fs0=Math.max(s._onA||s._st,TITLE_ON&&HEAD?5.2:0); if(ON_TXT&&s.on&&s.k!=="none"&&tt>=fs0&&tt<s._end-0.12){ try{ drawKinetic(g,TXA==="auto"?textKind(s):TXA,s.on,tt-fs0,s._end-0.12-tt,W,H,U,T,P.format==="9:16"); }catch(e){} }
     const cp=(s._caps||[]).find(c=>tt>=c.a&&tt<c.b);
     if(cp&&tt<BODY){ const C=S.cap||{c:"#fff",bg:"rgba(0,0,0,.6)"}, fs=Math.round((CAPS==="hi"?58:50)*U); g.save(); g.font=`700 ${fs}px ${CAPS==="hi"?F.hind:F.pop}`; g.textBaseline="middle"; g.textAlign="left";
