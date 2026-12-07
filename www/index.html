@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.25</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.26</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -571,9 +571,22 @@ function rank(list,kind){ const bad=/embed|live|native-audio|computer|robotics|g
   const f=kind==="image"?list.filter(n=>/image/.test(n)&&!/tts/.test(n)):list.filter(n=>/^gemini/.test(n)&&!/image/.test(n)&&!bad.test(n));
   const sc=n=>ver(n)*10+(/flash/.test(n)?3:0)+(kind==="smart"&&/pro/.test(n)?6:0)-(/lite/.test(n)?(kind==="fast"?-2:1):0)+(/latest/.test(n)?0.5:0)-(/exp|preview/.test(n)?1:0);
   return f.sort((a,b)=>sc(b)-sc(a)); }
+/* Gemini credit out → do text/picture-reading jobs with Claude instead (same answer shape) */
+let GEM_OUT=false;
+function claudeCan(kind,body){ return kind!=="image"&&!!$("claudeKey").value.trim()&&!JSON.stringify(body.contents||[]).includes('"file_data"'); }
+async function claudeAsGemini(body){
+  const content=[]; (body.contents||[]).forEach(c=>(c.parts||[]).forEach(p=>{ if(p.text) content.push({type:"text",text:p.text}); else if(p.inline_data) content.push({type:"image",source:{type:"base64",media_type:p.inline_data.mime_type||"image/jpeg",data:p.inline_data.data}}); }));
+  const json=body.generationConfig&&body.generationConfig.responseMimeType==="application/json";
+  const k=$("claudeKey").value.trim(); let r;
+  for(let t=0;t<3;t++){ r=await http("POST","https://api.anthropic.com/v1/messages",{headers:{"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},json:{model:$("claudeModel").value.trim()||"claude-sonnet-5-5",max_tokens:16000,system:json?"Reply with ONE valid JSON object only, no other text.":"Follow the instructions exactly.",messages:[{role:"user",content}]}});
+    if(r.ok||![429,500,502,503,529].includes(r.status)) break; log("Claude busy, retrying…"); await sleep(6000*(t+1)); }
+  if(!r.ok) throw new Error(`Claude ${r.status}: ${errMsg(r.data)}`);
+  return {candidates:[{content:{parts:[{text:(r.data.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("")}]}}]}; }
 async function geminiAuto(kind,body){
+  if(GEM_OUT&&claudeCan(kind,body)) return claudeAsGemini(body);
   const c=rank(await listModels(),kind).slice(0,4); if(!c.length) c.push(kind==="image"?"gemini-2.5-flash-image":"gemini-2.5-flash");
   let last; for(const m of c){ try{ return await gemini(m,body,3); }catch(e){ last=e; log(`${m} failed (${String(e.message).slice(0,90)}) → next model`); if(e.status===402||(e.status===400&&/API key/i.test(e.message))) break; } }
+  if(last&&last.status===402&&claudeCan(kind,body)){ if(!GEM_OUT) log("✨ Gemini credit is out → using your Claude key for this and the next steps"); GEM_OUT=true; return claudeAsGemini(body); }
   throw last; }
 function parseJSON(t){ if(t&&typeof t==="object") return t; t=String(t||"").trim().replace(/^```(json)?/i,"").replace(/```\s*$/,"").trim();
   try{ return JSON.parse(t); }catch(e){ const a=t.indexOf("{"), b=t.lastIndexOf("}"); if(a>=0&&b>a){ try{ return JSON.parse(t.slice(a,b+1)); }catch(e2){} } throw new Error("Gemini's answer was not valid JSON — tap 🚀 again."); } }
