@@ -225,7 +225,7 @@ details summary{cursor:pointer;font-weight:700}
  <h2>🎬 Moving clips — your free Kaggle bot</h2>
  <label>GitHub token (fine-grained: Contents + Actions read/write on the bot repo)</label><input id="ghToken" type="password" placeholder="github_pat_...">
  <label>Bot repo</label><input id="ghRepo" value="Ritesh021996gaonkar-ai/doc-video-bot">
- <label>Clip quality</label><select id="kgRes"><option value="fast">Fast (~3–5 min per clip, 6 s)</option><option value="best">Best (~10–25 min per clip, 5 s)</option><option value="fal">⚡ fal.ai — fast, under 1 min per clip (paid ≈ ₹21 per 6-s clip, uses your fal.ai key)</option></select>
+ <label>Clip quality</label><select id="kgRes"><option value="fast">Fast (~3–5 min per clip, 6 s)</option><option value="best">Best (~10–25 min per clip, 5 s)</option><option value="fal">⚡ fal.ai — fast, under 1 min per clip (480p, max 4 clips ≈ ₹18 per video, uses your fal.ai key)</option></select>
  <p class="muted">Uses your free Kaggle GPU hours. The bot makes clips while your phone waits or is closed.</p>
 </div>
 <div class="card">
@@ -1197,25 +1197,25 @@ function pickClipBeats(){ const N=+$("clipN").value; if(!N) return [];
   const chosen=[]; for(const c of cand){ if(chosen.length>=N-1) break; if(chosen.some(x=>Math.abs(x.i-c.i)<3)) continue; chosen.push(c); }
   chosen.sort((a,b)=>a.i-b.i).forEach(c=>{ const b=c.s.beats.find(b=>b.e)||c.s.beats[0]; if(b) out.push(b); });
   return out.filter(b=>b&&b.img); }
-/* ⚡ fast paid clips: fal.ai MiniMax H3 Max Turbo image-to-video (≈ $0.04 per second at 768p) */
-const FALV_INR_S=0.04*88;
+/* ⚡ fast paid clips: fal.ai Wan 2.2 Turbo image-to-video, 480p ($0.05 per ~5-s clip), max 4 per video */
+const FALV_INR=0.05*88;
 async function falClips(){
   const key=$("falKey").value.trim(); if(!key) throw new Error("add your fal.ai key in ⚙️ Settings (or pick a Kaggle clip quality)");
   const all=P.scenes.flatMap(s=>s.beats);
-  if(!all.some(b=>b.wantClip)){ all.forEach(b=>{ b.wantClip=0; }); pickClipBeats().forEach(b=>b.wantClip=1); }
+  if(!all.some(b=>b.wantClip)){ all.forEach(b=>{ b.wantClip=0; }); pickClipBeats().slice(0,4).forEach(b=>b.wantClip=1); }
   const want=all.filter(b=>b.wantClip&&!b.clip&&b.img); if(!want.length){ P.clipsDone=true; return; }
   let done=0, fail=0; status(`⚡ fal.ai is making ${want.length} moving clips…`);
   await pool(want,2,async b=>{
-    if(STOP) return; const s=P.scenes.find(s=>s.beats.includes(b)), secs=Math.max(2,Math.min(6,Math.ceil(s.dur-(b.t0||0))));
-    if(falLeft()<secs*FALV_INR_S){ fail++; log(`⚡ Paid spend limit reached (₹${$("falMax").value} per video) — remaining moments use pictures. Raise it in ⚙️ Settings.`); return; }
-    try{ const img="data:image/jpeg;base64,"+await smallJpeg(b.img,1280);
-      const body={prompt:`${b.p}. Subtle natural motion: people make small gestures, blink and breathe, gentle camera ${b.m==="pull_out"?"pull back":"push in"}, keep the art style exactly`,image_url:img,duration:secs,resolution:"768P",prompt_expansion_mode:"balanced",enable_safety_checker:true};
-      let r; for(let t=0;t<3;t++){ r=await http("POST","https://fal.run/minimax/h3-max-turbo/image-to-video",{headers:{Authorization:"Key "+key},json:body,timeout:240000}); if(r.ok||![429,500,502,503,504].includes(r.status)) break; await sleep(4000*(t+1)); }
+    if(STOP) return; const secs=5;
+    if(falLeft()<FALV_INR){ fail++; log(`⚡ Paid spend limit reached (₹${$("falMax").value} per video) — remaining moments use pictures. Raise it in ⚙️ Settings.`); return; }
+    try{ const img="data:image/jpeg;base64,"+await smallJpeg(b.img,960);
+      const body={prompt:`${b.p}. Subtle natural motion: people make small gestures, blink and breathe, gentle camera ${b.m==="pull_out"?"pull back":"push in"}, keep the art style exactly`,image_url:img,resolution:"480p",aspect_ratio:"auto",enable_safety_checker:true,enable_prompt_expansion:false};
+      let r; for(let t=0;t<3;t++){ r=await http("POST","https://fal.run/fal-ai/wan/v2.2-a14b/image-to-video/turbo",{headers:{Authorization:"Key "+key},json:body,timeout:240000}); if(r.ok||![429,500,502,503,504].includes(r.status)) break; await sleep(4000*(t+1)); }
       if(!r.ok){ const m=`${r.status} ${errMsg(r.data)}`; if(r.status===401||r.status===403) throw Object.assign(new Error("fal.ai key rejected — check it in ⚙️ Settings"),{hard:1}); if(/balance|credit|payment|exhausted|locked/i.test(m)) throw Object.assign(new Error("fal.ai: out of credit — top up at fal.ai/dashboard/billing"),{hard:1}); throw new Error("fal.ai "+m.slice(0,120)); }
       const u=r.data&&r.data.video&&r.data.video.url; if(!u) throw new Error("fal.ai gave no clip");
       const v=(await http("GET",u,{blob:true,timeout:120000})).data; if(!v||v.size<10000) throw new Error("fal.ai: empty clip");
-      b.clip=new Blob([v],{type:"video/mp4"}); b.clipSecs=secs; await DB.put("c_"+b.id,b.clip); P.falSpent=(P.falSpent||0)+secs*FALV_INR_S; done++;
-      log(`⚡ Clip ${done}/${want.length} ready (≈ ₹${Math.round(secs*FALV_INR_S)})`); setBar(done/want.length); await saveProj(); drawScenes(); }
+      b.clip=new Blob([v],{type:"video/mp4"}); b.clipSecs=secs; await DB.put("c_"+b.id,b.clip); P.falSpent=(P.falSpent||0)+FALV_INR; done++;
+      log(`⚡ Clip ${done}/${want.length} ready (≈ ₹${FALV_INR.toFixed(1)})`); setBar(done/want.length); await saveProj(); drawScenes(); }
     catch(e){ fail++; log("⚡ Clip failed: "+String(e.message).slice(0,120)+" — that moment uses the picture."); if(e.hard) throw e; } });
   if(fail) log(`⚡ ${fail} clip(s) not made — those moments use pictures.`);
   P.clipsDone=true; await saveProj(); }
