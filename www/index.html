@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.32</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.33</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -658,6 +658,7 @@ function useIdea(i){ const x=window._ideas[i]; if(!x) return; $("topic").value=x
    STEP 1 — SCRIPT
    ===================================================================== */
 const SCENE_SECS=11;
+const isShort=()=>!!P&&P.format==="9:16"&&(+P.mins||0)<=1;   /* 1-min vertical = YouTube Short: ~45 s, fast pictures */
 function ytId(u){ return (String(u||"").match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/)||[])[1]||""; }
 /* ---------- 🔎 RESEARCH: video knowledge + Google Search (or Wikipedia) ---------- */
 async function geminiText(kind,body){ const j=await geminiAuto(kind,body); return {text:parts(j).map(p=>p.text||"").join(""),j}; }
@@ -741,7 +742,8 @@ const HINDI_RULES=`- "hi" = the Hindi voiceover: modern, everyday spoken Hindi (
 - Write numbers and years as digits (1857, 25%). No abbreviations or symbols the voice could misread (write किलोमीटर, डॉक्टर; ISRO → इसरो).
 - Short, clear sentences that are easy to say aloud. No brackets, emojis or stage directions.
 - A narrator talks to the viewer ("आप", "सोचिए"). There is NO on-screen host and NO character who presents the video.
-- Use ONLY facts from the research notes or that you are certain of. Never invent numbers, names or quotes. Say "माना जाता है" for uncertain things.`;
+- Use ONLY facts from the research notes or that you are certain of. Never invent numbers, names or quotes. Say "माना जाता है" for uncertain things.
+- If sources DISAGREE (e.g. on WHY something happened), say it is disputed ("कोई कहता है… तो कोई कहता है…") — never state a disputed reason as fact, and never put a disputed claim in the on-screen text.`;
 const CRAFT=`WHAT MAKES IT HIGHLY INTERESTING (follow all):
 - Hook in the FIRST LINE: state the single most shocking fact or question within 3 seconds — no greetings, no intro, no "आज हम बात करेंगे", no "क्या आप जानते हैं" filler.
 - Open loops: raise a question early and pay it off later ("लेकिन असली राज़ अभी बाकी है…"). Keep 2–3 loops running.
@@ -753,14 +755,14 @@ const CRAFT=`WHAT MAKES IT HIGHLY INTERESTING (follow all):
 const SCENE_FMT=`{"hi":"Hindi voiceover","en":"natural English translation of hi","on":"REQUIRED on-screen English text, 2-5 words: the key fact, number, date, name or idea of THIS scene (e.g. '1250 AD', 'Built in 12 years', 'King Narasimhadeva I', '24 stone wheels')","at":"the exact Hindi word from hi at which this text should appear (the word that says it)","k":"text animation type — one of: number (a number to count up), year (a date/year), place (a location), shock (a shocking word/phrase, 1-3 words), quote (a famous line or claim, can be up to 8 words), versus (a comparison 'A vs B'), list (several items), secret (a mystery or hidden fact), key (a key name or idea to underline), fact (anything else)","mood":"calm|curious|tense|epic|sad|happy|shock|mystery"}`;
 function notesFor(max=60000){ const R=P.research||{}; return `${R.video?`KNOWLEDGE FROM THE REFERENCE VIDEO (use the facts; write everything in your own words, never copy its lines or structure word-for-word):\n${R.video.slice(0,25000)}\n\n`:""}RESEARCH NOTES:\n${(R.notes||"").slice(0,max)}`; }
 async function writeScript(){
-  const n=Math.max(5,Math.round(P.mins*60/SCENE_SECS)), per=Math.min(n,30), nParts=Math.ceil(n/per);
+  const n=isShort()?4:Math.max(5,Math.round(P.mins*60/SCENE_SECS)), per=Math.min(n,30), nParts=Math.ceil(n/per);
   status("🧠 Finding the most interesting angle…");
   const plan=await writerJSON(`You are planning a ${P.mins}-minute Hindi explainer video for Indian viewers about "${P.topic}" (${n} scenes of ~${SCENE_SECS} seconds).
 ${styleBrief()}
 ${CRAFT}
 ${notesFor()}
-${P.ideaTitle?`Use EXACTLY this YouTube title: "${P.ideaTitle}".\n`:""}${P.ideaFirst?`The video MUST open with this line (you may polish it slightly): "${P.ideaFirst}"\n`:""}Plan the most gripping, informative version. Pick the best angle, write 3 possible hooks and choose the strongest, list the open loops, and split the video into ${nParts} part(s).
-Return ONLY JSON: {"title":"catchy English YouTube title, max 70 chars, that clearly names the topic (${P.topic})","description":"English YouTube description about ${P.topic}: 3 short paragraphs + 5 hashtags","tags":["12-15 English tags"],"screen_title":"the MAIN name of ${P.topic} like a movie title, 1-4 words, using the topic's own words (e.g. \"The Stoneman\", \"Taj Mahal\", \"Chandrayaan 3\")","screen_sub":"VERY short English line (4-7 words) under the name: WHY this topic is interesting, e.g. \"363 people died for trees\"","visual_bible":"English: fixed looks for recurring places and objects (era, colours, materials)","cast":[{"id":"A","name":"short name","look":"EXACT fixed look in English, 20-30 words: gender, age, face, hair, skin tone, build, outfit with colours. Adults unless the story is about children"}],"angle":"one line","hook":"the chosen hook idea","loops":["question raised → where it is answered"],"parts":[{"scenes":${per},"covers":"what this part explains, which facts and stories it uses, and how it ends"}]}`);
+${P.ideaTitle?`Use EXACTLY this YouTube title: "${P.ideaTitle}".\n`:""}${P.ideaFirst?`The video MUST open with this line (you may polish it slightly): "${P.ideaFirst}"\n`:""}${isShort()?"THIS IS A YOUTUBE SHORT: the whole voiceover must be UNDER 50 SECONDS (about 100-110 Hindi words in total). No intro, no recap, no \"subscribe\" line — shock in the first sentence, the payoff in the last.\n":""}Plan the most gripping, informative version. Pick the best angle, write 3 possible hooks and choose the strongest, list the open loops, and split the video into ${nParts} part(s).
+Return ONLY JSON: {"title":"catchy English YouTube title, max 70 chars, that clearly names the topic (${P.topic})","description":"English YouTube description about ${P.topic}: 3 short paragraphs + 5 hashtags","tags":["12-15 English tags"],"screen_title":"the MAIN name of ${P.topic} like a movie title, 1-4 words, using the topic's own words (e.g. \"The Stoneman\", \"Taj Mahal\", \"Chandrayaan 3\")","screen_sub":"VERY short English line (4-7 words) under the name: WHY this topic is interesting, e.g. \"363 people died for trees\"","visual_bible":"English: fixed looks for recurring places and objects (era, colours, materials)","cast":[{"id":"A","name":"short name","look":"EXACT fixed look in English, 20-30 words: gender, age, face, hair, skin tone, build, outfit with colours. Adults unless the story is about children. Include EVERY real named person the story is about (e.g. a famous cricketer) with their real, era-correct look"}],"angle":"one line","hook":"the chosen hook idea","loops":["question raised → where it is answered"],"parts":[{"scenes":${per},"covers":"what this part explains, which facts and stories it uses, and how it ends"}]}`);
   const parts_=(plan.parts&&plan.parts.length?plan.parts:[{scenes:n,covers:"the whole video"}]); let scenes=[];
   for(const [k,pt] of parts_.entries()){
     if(STOP) throw new Error("paused");
@@ -793,6 +795,13 @@ SCENES: ${JSON.stringify(chunk)}
 Return ONLY JSON: {"fix":[{"i":3,"score":6,"hi":"rewritten Hindi","en":"English translation","on":"2-5 word English on-screen text","at":"Hindi word where it appears"}]}`);
       let nfix=0; (ed.fix||[]).forEach(f=>{ const s=scenes[+f.i-1]; if(s&&f.hi&&String(f.hi).trim().length>10){ s.hi=String(f.hi).trim(); if(f.en) s.en=f.en; if(f.on) s.on=f.on; if(f.at) s.at=f.at; if(f.k) s.k=f.k; nfix++; } });
       log(`🧐 Editor improved ${nfix} scenes`); }catch(e){ log("🧐 Editor skipped: "+e.message); } }
+  if(isShort()){ const wc=()=>scenes.reduce((a,x)=>a+String(x.hi||"").split(/\s+/).filter(Boolean).length,0);
+    for(let t=0;t<2&&wc()>115;t++){ status("✂️ Trimming the Short to under 50 seconds…"); try{
+      const r=await writerJSON(`This YouTube Short script is ${wc()} Hindi words — too long. Shorten it to AT MOST 105 Hindi words in total (under 50 seconds), keeping the shocking first line, the key facts and the payoff. Cut filler, not facts. Keep the same JSON fields.
+${HINDI_RULES}
+SCENES: ${JSON.stringify(scenes.map((x,k)=>({i:k+1,hi:x.hi,en:x.en,on:x.on,at:x.at,k:x.k,mood:x.mood})))}
+Return ONLY JSON: {"scenes":[${SCENE_FMT}]}`);
+      const ns=(r.scenes||[]).filter(x=>x&&String(x.hi||"").trim()); if(ns.length>=2){ scenes=ns; log(`✂️ Short trimmed to ${wc()} words`); } }catch(e){ log("✂️ Trim skipped: "+e.message); break; } } }
   P.meta={title:cleanText(P.ideaTitle||plan.title||P.topic),description:cleanText(plan.description||"")+sourceLines(),tags:plan.tags||[],screen_title:plan.screen_title||P.topic,screen_sub:plan.screen_sub||"",bible:plan.visual_bible||"",cast:(plan.cast||[]).filter(c=>c&&c.id&&c.look).slice(0,4)};
   P.scenes=scenes.map(s=>({id:uid(),hi:String(s.hi).trim(),en:String(s.en||"").trim(),on:cleanText(s.on).split(/\s+/).slice(0,s.k==="quote"?9:6).join(" "),at:String(s.at||"").trim(),k:String(s.k||"").toLowerCase(),mood:String(s.mood||"calm").toLowerCase(),beats:[]}));
   log(`✍️ Script: ${P.scenes.length} scenes — "${P.meta.title}"`);
@@ -944,7 +953,9 @@ For every beat (about ${P.pe} second of voiceover), describe ONE picture that sh
 MAKE EVERY PICTURE INSTANTLY RELATABLE to an ordinary Indian viewer:
 - Show the LITERAL, CONCRETE thing the words talk about — the actual monument, object, animal, food, machine, place, person or event. Only if the words are purely abstract, show a familiar everyday Indian situation that demonstrates the idea (a family at home, a crowded market, a farmer in a field, students in a classroom, a Mumbai local train, a chai stall).
 - If the words name a specific place, monument, person, object or event, NAME it in the description with its key visual features and location (e.g. "Konark Sun Temple in Odisha, giant stone chariot temple with 24 carved stone wheels and horses").
-- Real Indian settings, faces, clothes, vehicles and objects correct for the era and region.
+- Settings, faces, clothes, vehicles and objects correct for the era and COUNTRY where it happened — e.g. an event in England in 1983 shows British people, English grounds and 1983 equipment, not Indian crowds or modern stadiums. Indian settings only when it happened in India.
+- The main real person of the story must ALWAYS be listed in "who" and described with the same cast look, so his face stays the same. Never show a different-looking person as him.
+- Do NOT invent filler characters (an old archivist, a narrator, a random onlooker) unless the words talk about them; never repeat the same extra in more than 2 pictures.
 - ONE clear main subject, large in the frame, easy to read on a phone screen; simple uncluttered background.
 - Write each description as: main subject + what is happening + setting/place + era/time of day + camera angle.
 - Reuse the exact same wording for recurring people and places so they look the same every time.
@@ -1344,7 +1355,7 @@ async function go(){
   const vsrc=$("srcFile").files[0]||ytId($("srcLink").value);
   if(!P||!P.scenes||!P.scenes.length){ if(!topic&&!vsrc){ alert("Type a topic or add a video first (or tap 💡 for ideas)."); return; }
     if(!gemKeyNow()||!$("elKey").value.trim()){ alert("Add your Gemini and ElevenLabs keys in ⚙️ Settings first."); showTab("set"); return; }
-    if(!P||P.topic!==topic||(vsrc&&!P.research)) P={refs:REFS.map(r=>({...r})),topic,style:STYLE,mins:+$("mins").value,format:$("format").value,pe:PE,scenes:[]}; try{ const ip=JSON.parse(localStorage.getItem("ideaPick")||"{}"); if(ip.topic===topic){ P.ideaTitle=ip.title; P.ideaFirst=ip.first; } }catch(e){} }
+    if(!P||P.topic!==topic||(vsrc&&!P.research)) P={refs:REFS.map(r=>({...r})),topic,style:STYLE,mins:+$("mins").value,format:$("format").value,pe:($("format").value==="9:16"&&+$("mins").value<=1?1:PE),scenes:[]}; try{ const ip=JSON.parse(localStorage.getItem("ideaPick")||"{}"); if(ip.topic===topic){ P.ideaTitle=ip.title; P.ideaFirst=ip.first; } }catch(e){} }
   else if(P.style!==STYLE){ if(!confirm(`This video was started in "${(allStyles()[P.style]||{}).n}". Continue in that style? (Cancel = keep going in the new style "${ST().n}" for the remaining pictures.)`)) P.style=STYLE; else { STYLE=P.style; drawStyleGrid(); } }
   STYLE=P.style||STYLE;
   BUSY=true; STOP=false; P.rendered=false; drawSteps(); keepAlive(true);
@@ -1532,6 +1543,7 @@ function drawIntro(g,kind,text,tt,W,H,U,T,V){
     g.fillStyle=lum(bg)>0.55?"#111":"#fff"; g.fillText(ln,0,size*0.02); g.restore(); }); }
 function textBox(g,text,x,y,size,T,u,align="left"){ if(!text) return; const a=easeBack(u*1.6), fade=clamp(u*4);
   g.save(); g.font=`${T.f===F.pixel?"":"700 "}${T.f===F.pixel?Math.round(size*0.62):size}px ${T.f}`; g.textBaseline="middle"; g.textAlign="left";
+  { const mw=g.canvas.width*0.92, w0=g.measureText(text).width+size*0.9; if(w0>mw){ size=Math.max(18,Math.floor(size*mw/w0)); g.font=`${T.f===F.pixel?"":"700 "}${T.f===F.pixel?Math.round(size*0.62):size}px ${T.f}`; } }
   const w=g.measureText(text).width, pad=size*0.45, bw=w+pad*2, bh=size*1.45, bx=align==="center"?x-bw/2:x;
   g.globalAlpha=fade; g.translate(bx+bw/2,y); g.scale(0.6+0.4*a,0.6+0.4*a);
   if(T.box==="stamp"){ g.rotate(-0.05); }
@@ -1610,7 +1622,8 @@ function textKind(s){ const k=String(s.k||"").toLowerCase(), t=String(s.on||"");
 const easeBounce=x=>{ x=clamp(x); const n=7.5625,d=2.75; if(x<1/d) return n*x*x; if(x<2/d) return n*(x-=1.5/d)*x+0.75; if(x<2.5/d) return n*(x-=2.25/d)*x+0.9375; return n*(x-=2.625/d)*x+0.984375; };
 function lightColor(c){ const m=String(c).match(/^#([0-9a-f]{6})$/i); if(!m) return false; const v=parseInt(m[1],16); return ((v>>16)+((v>>8)&255)+(v&255))>600; }
 function drawKinetic(g,kind,text,el,left,W,H,U,T,V){
-  const X0=V?W/2:70*U, Y0=V?H*0.19:H*0.14, AL=V?"center":"left", RED=lightColor(T.acc)&&T.acc!=="#FFE003"?"#e53935":T.acc;
+  if(V) U*=1.6;   /* phone-size labels on Shorts */
+  const X0=V?W/2:70*U, Y0=V?H*0.60:H*0.14, AL=V?"center":"left", RED=lightColor(T.acc)&&T.acc!=="#FFE003"?"#e53935":T.acc;
   g.save(); g.globalAlpha=clamp(left/0.3);
   switch(kind){
   case "number":{ const m=text.match(/(\d[\d,]*(?:\.\d+)?)/); if(!m){ textBox(g,text,X0,Y0,Math.round(64*U),T,clamp(el/0.8),AL); break; }
@@ -1629,7 +1642,7 @@ function drawKinetic(g,kind,text,el,left,W,H,U,T,V){
     if(el>0.65) textBox(g,text,lx+fs*0.9+8*U,Y0-22*U,fs,T,clamp((el-0.65)/0.6),"left"); break; }
   case "shock":{ if(el>2.3) break; const fs=Math.round((V?110:150)*U), sc=1+1.5*(1-easeOut(clamp(el/0.22))), sh=el>0.22&&el<0.6?Math.sin(el*95)*9*U*(1-(el-0.22)/0.38):0;
     g.globalAlpha*=clamp((2.3-el)/0.3)*clamp(el/0.08); g.translate(W/2+sh,H*0.42); g.scale(sc,sc); g.font=`900 ${fs}px ${T.f===F.pixel?F.bang:T.f}`; g.textAlign="center"; g.textBaseline="middle"; g.lineJoin="round";
-    const t=text.toUpperCase(); g.lineWidth=fs*0.14; g.strokeStyle="#000"; g.strokeText(t,0,0); g.fillStyle=lightColor(T.acc)?T.acc:"#ff3b30"; g.fillText(t,0,0); break; }
+    const t=text.toUpperCase(); { const tw=g.measureText(t).width; if(tw>W*0.9){ const k=W*0.9/tw; g.scale(k,k); } } g.lineWidth=fs*0.14; g.strokeStyle="#000"; g.strokeText(t,0,0); g.fillStyle=lightColor(T.acc)?T.acc:"#ff3b30"; g.fillText(t,0,0); break; }
   case "secret":{ const fs=Math.round(52*U); g.font=`${fs}px ${F.type}`; g.textBaseline="middle"; const tw=g.measureText(text).width, pad=fs*0.5, bx=V?X0-tw/2-pad:X0, n=Math.floor(el*16);
     g.fillStyle="rgba(10,10,10,.82)"; g.fillRect(bx,Y0-fs*0.75,tw+pad*2+fs*0.4,fs*1.5); g.strokeStyle=RED; g.lineWidth=3*U; g.strokeRect(bx,Y0-fs*0.75,tw+pad*2+fs*0.4,fs*1.5);
     const shown=text.slice(0,n); g.fillStyle="#e8ffe8"; g.fillText(shown,bx+pad,Y0+fs*0.04); if(Math.floor(el*2.4)%2===0){ g.fillRect(bx+pad+g.measureText(shown).width+4*U,Y0-fs*0.42,fs*0.45,fs*0.84); } break; }
@@ -1646,10 +1659,13 @@ function drawKinetic(g,kind,text,el,left,W,H,U,T,V){
     const total=ws.reduce((a,b)=>a+b+gapw,0)-gapw; let x=V?W/2-Math.min(total,W*0.9)/2:X0, y=Y0;
     words.forEach((w,i)=>{ if(x+ws[i]>W*0.95){ x=V?W*0.05:X0; y+=fs*1.5; } const p=clamp((el-i*0.17)/0.3); if(p>0){ const sc=easeBack(p); g.save(); g.translate(x+ws[i]/2,y); g.scale(sc,sc);
       g.fillStyle=i%2?T.acc:T.bg; rr(g,-ws[i]/2,-fs*0.68,ws[i],fs*1.36,fs*0.3); g.fill(); g.fillStyle=lightColor(i%2?T.acc:T.bg)?"#111":"#fff"; g.textAlign="center"; g.fillText(w,0,fs*0.04); g.restore(); } x+=ws[i]+gapw; }); break; }
-  case "key":{ const fs=Math.round(76*U); g.font=`800 ${fs}px ${T.f}`; g.textBaseline="middle"; g.textAlign=AL; const tw=g.measureText(text).width, x0=V?X0-tw/2:X0, a=clamp(el/0.35);
+  case "key":{ let fs=Math.round(76*U); g.font=`800 ${fs}px ${T.f}`; { const tw0=g.measureText(text).width; if(tw0>W*0.9){ fs=Math.floor(fs*W*0.9/tw0); g.font=`800 ${fs}px ${T.f}`; } } g.textBaseline="middle"; g.textAlign=AL; const tw=g.measureText(text).width, x0=V?X0-tw/2:X0, a=clamp(el/0.35);
     g.globalAlpha*=a; g.lineJoin="round"; g.lineWidth=fs*0.12; g.strokeStyle="rgba(0,0,0,.85)"; g.strokeText(text,X0,Y0); g.fillStyle="#fff"; g.fillText(text,X0,Y0);
     const up=easeOut(clamp((el-0.3)/0.55)); if(up>0){ g.strokeStyle=RED; g.lineWidth=9*U; g.lineCap="round"; g.beginPath(); const yU=Y0+fs*0.62, n=24; for(let i=0;i<=n*up;i++){ const xx=x0-8*U+(tw+16*U)*i/n, yy=yU+Math.sin(i*0.9)*3*U+(i/n)*4*U; i?g.lineTo(xx,yy):g.moveTo(xx,yy); } g.stroke(); } break; }
-  default: textBox(g,text,X0,Y0,Math.round(64*U),T,clamp(el/0.8),AL); }
+  default:{ const fs=Math.round(64*U); g.font=`700 ${fs}px ${T.f}`; const ws=text.split(/\s+/);
+    if(V&&ws.length>2&&g.measureText(text).width+fs>W*0.9){ let best=1,bd=1e9; for(let i=1;i<ws.length;i++){ const d=Math.abs(g.measureText(ws.slice(0,i).join(" ")).width-g.measureText(ws.slice(i).join(" ")).width); if(d<bd){ bd=d; best=i; } }
+      textBox(g,ws.slice(0,best).join(" "),X0,Y0-fs*0.8,fs,T,clamp(el/0.8),AL); textBox(g,ws.slice(best).join(" "),X0,Y0+fs*0.8,fs,T,clamp((el-0.12)/0.8),AL); }
+    else textBox(g,text,X0,Y0,fs,T,clamp(el/0.8),AL); } }
   g.restore(); }
 function onAnchor(s,words,st,d){ const strip=w=>String(w).replace(/[^\p{L}\p{M}\p{N}]/gu,"");
   let a=null; const at=strip(s.at||"");
@@ -1709,7 +1725,7 @@ async function renderVideo(PREV){
   for(const s of sc){ if(CAPS==="hi"){ const out=[]; let cur=[]; s._words.forEach(w=>{ cur.push(w); if(cur.length>=5||/[।,.!?]$/.test(w.w)){ out.push(cur); cur=[]; } }); if(cur.length) out.push(cur); s._caps=out.map((ws,i,arr)=>({text:ws.map(w=>w.w).join(" "),a:ws[0].a,b:i+1<arr.length?arr[i+1][0].a:s._end,ws})); }
     else if(CAPS==="en"&&s.en){ const ew=s.en.split(/\s+/), groups=[]; for(let i=0;i<ew.length;i+=7) groups.push(ew.slice(i,i+7).join(" ")); const d=s._end-s._st; s._caps=groups.map((x,i)=>({text:x,a:s._st+d*i/groups.length,b:s._st+d*(i+1)/groups.length})); } else s._caps=[]; }
   const parts_=makeParticles(liv?FX.p||"none":"none",W,H);
-  const U=Math.min(W,H)/1080, M=P.meta||{}; const HEAD=headOf(P.topic,M.screen_title); const SUB=subOf(P.topic,M.screen_sub); const drawSub=(y)=>{ const V=P.format==="9:16", maxW=W*0.86; let f=Math.round((V?64:52)*U), L=[];
+  const U=Math.min(W,H)/1080, M=P.meta||{}; const HEAD=headOf(P.topic,M.screen_title), TDUR=isShort()?3.2:5.2; const SUB=subOf(P.topic,M.screen_sub); const drawSub=(y)=>{ const V=P.format==="9:16", maxW=W*0.86; let f=Math.round((V?78:52)*U), L=[];
     for(let k=0;k<8;k++){ g.font=`700 ${f}px ${F.pop}`; L=introLines(g,SUB,g.font,maxW); if(L.length<=2&&Math.max(...L.map(l=>g.measureText(l).width))<=maxW) break; f=Math.round(f*0.9); }
     g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#fff"; g.shadowColor="#000"; g.shadowBlur=14; L.slice(0,2).forEach((l,i)=>g.fillText(l,W/2,y+i*f*1.2)); }; /* intro heading = main part of the topic, like a movie title */
   /* ---- one frame ---- */
@@ -1735,10 +1751,10 @@ async function renderVideo(PREV){
     vignette(g,W,H,/paper|chalk|highlight/.test(T.box)||S.music==="playful"?0.2:0.42);
     if(FX.bars&&P.format!=="9:16"){ g.fillStyle="#000"; g.fillRect(0,0,W,H*0.06); g.fillRect(0,H*0.94,W,H*0.06); }
     /* title: fully visible on the very first frame (good thumbnail), fades out */
-    if(TITLE_ON&&tt<5.2&&HEAD){ const out=clamp((5.2-tt)/0.5); g.save(); g.globalAlpha=out; const gr=g.createLinearGradient(0,H*0.25,0,H*0.75); gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(0.5,"rgba(0,0,0,.5)"); gr.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gr; g.fillRect(0,H*0.25,W,H*0.5); g.restore();
+    if(TITLE_ON&&tt<TDUR&&HEAD){ const out=clamp((TDUR-tt)/0.4); g.save(); g.globalAlpha=out; const gr=g.createLinearGradient(0,H*0.25,0,H*0.75); gr.addColorStop(0,"rgba(0,0,0,0)"); gr.addColorStop(0.5,"rgba(0,0,0,.5)"); gr.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gr; g.fillRect(0,H*0.25,W,H*0.5); g.restore();
       if(S.intro){ g.save(); g.globalAlpha=out; try{ drawIntro(g,S.intro,HEAD.toUpperCase(),tt,W,H,U,T,P.format==="9:16"); }catch(e){} g.restore(); g.save(); g.globalAlpha=out; if(SUB) drawSub(H*0.46+(P.format==="9:16"?200:155)*U); g.restore(); } else {
-      g.save(); g.globalAlpha=out; { let hs=Math.round((P.format==="9:16"?70:92)*U); g.font=`700 ${hs}px ${T.f}`; const hw=g.measureText(HEAD.toUpperCase()).width*(T.f===F.pixel?0.62:1)+hs*0.9; if(hw>W*0.92) hs=Math.max(Math.round(24*U),Math.floor(hs*W*0.92/hw)); textBox(g,HEAD.toUpperCase(),W/2,H*0.46,hs,T,1,"center"); } if(SUB) drawSub(H*0.46+(P.format==="9:16"?120:110)*U); g.restore(); } }
-    const s=cur.s, fs0=Math.max(s._onA||s._st,TITLE_ON&&HEAD?5.2:0); if(ON_TXT&&s.on&&s.k!=="none"&&tt>=fs0&&tt<s._end-0.12){ try{ drawKinetic(g,TXA==="auto"?textKind(s):TXA,s.on,tt-fs0,s._end-0.12-tt,W,H,U,T,P.format==="9:16"); }catch(e){} }
+      g.save(); g.globalAlpha=out; { let hs=Math.round((P.format==="9:16"?130:92)*U); g.font=`700 ${hs}px ${T.f}`; const hw=g.measureText(HEAD.toUpperCase()).width*(T.f===F.pixel?0.62:1)+hs*0.9; if(hw>W*0.92) hs=Math.max(Math.round(24*U),Math.floor(hs*W*0.92/hw)); textBox(g,HEAD.toUpperCase(),W/2,H*0.46,hs,T,1,"center"); } if(SUB) drawSub(H*0.46+(P.format==="9:16"?120:110)*U); g.restore(); } }
+    const s=cur.s, fs0=Math.max(s._onA||s._st,TITLE_ON&&HEAD?TDUR:0); if(ON_TXT&&s.on&&s.k!=="none"&&tt>=fs0&&tt<s._end-0.12){ try{ drawKinetic(g,TXA==="auto"?textKind(s):TXA,s.on,tt-fs0,s._end-0.12-tt,W,H,U,T,P.format==="9:16"); }catch(e){} }
     const cp=(s._caps||[]).find(c=>tt>=c.a&&tt<c.b);
     if(cp&&tt<BODY){ const C=S.cap||{c:"#fff",bg:"rgba(0,0,0,.6)"}, fs=Math.round((CAPS==="hi"?58:50)*U); g.save(); g.font=`700 ${fs}px ${CAPS==="hi"?F.hind:F.pop}`; g.textBaseline="middle"; g.textAlign="left";
       const items=cp.ws||cp.text.split(" ").map(w=>({w})), sp=g.measureText(" ").width, maxW=W*0.84, lines=[[]]; let lw=0;
