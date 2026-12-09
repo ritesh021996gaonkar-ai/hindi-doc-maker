@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.31</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.32</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -632,10 +632,14 @@ async function ideas(){
   const ask=`You are the research head of a top Hindi YouTube explainer channel for Indian viewers.
 ${Q?`THE CREATOR WANTS VIDEOS ABOUT: "${Q}". Research it deeply (history, science, people, controversies, latest news, records, myths vs facts) and find the 10 BEST, most clickable video topics within or closely connected to it. Every idea must be clearly about "${Q}".
 (Genre preference: ${GENRE==="surprise"?"any":G[2]})`:`GENRE: ${G[2]} — ${G[3]}.`}
-${FAMOUS?`Find 10 video ideas about VERY FAMOUS subjects that every Indian already knows (household names in this genre — e.g. the Taj Mahal, Sholay, Lord Hanuman, Amul, Chandrayaan, Sachin Tendulkar), each revealing REAL hidden facts that almost nobody knows. The topic must be instantly familiar; the fact must be genuinely surprising ("You've seen it 100 times, but did you know…"). Prefer multiple surprising facts per subject.`:`Find 10 video ideas built around REAL, little-known, surprising facts that most Indians have never heard — not the usual overdone topics. Mix: a few connected to things trending or in the news recently, a few timeless "I never knew this!" stories.`}
+${FAMOUS?`Find 15 video ideas about VERY FAMOUS subjects that every Indian already knows (household names in this genre — e.g. the Taj Mahal, Sholay, Lord Hanuman, Amul, Chandrayaan, Sachin Tendulkar), each revealing REAL hidden facts that almost nobody knows. The topic must be instantly familiar; the fact must be genuinely surprising ("You've seen it 100 times, but did you know…"). Prefer multiple surprising facts per subject.`:`Find 15 video ideas built around REAL, little-known, surprising facts. The SUBJECT must still be something most Indians recognise instantly (a famous place, person, film, god, brand, event, everyday object or habit) — never an obscure subject they have never heard of (no "lime kilns", no unknown village kitchens). Mix: a few connected to things trending or in the news recently, a few timeless "I never knew this!" stories.`}
 Each idea must be true and checkable. For mythology/religion, be respectful and name the scripture or tradition the story comes from.
 It must suit this visual style: ${(allStyles()[STYLE]||{}).n||""}.
-Return ONLY JSON: {"ideas":[{"topic":"short English topic for the video","hook":"the surprising fact in one English sentence","why":"why Indian viewers will click (one short line)","source":"where the fact comes from (book, scripture, study, news site)"}]}`;
+RULES THAT DECIDE VIEWS (YouTube Shorts are judged in the first second):
+- The title must be a QUESTION or a SHOCK, max 50 characters, naming the famous subject — e.g. "Why was the Taj Mahal almost sold?", "Sholay's gun was REAL — and loaded". Never a plain label like "Lime-kiln fuel" or "The Potu Kitchen".
+- The first spoken line (modern conversational Hindi) must state the shock in under 3 seconds — no intro, no greeting.
+- Score every idea honestly: "known" = how many Indians recognise the subject (1-10), "score" = chance it gets lakhs of views (1-10). Be strict: obscure subject → low known.
+Return ONLY JSON: {"ideas":[{"topic":"short English topic for the video","hook":"the surprising fact in one English sentence","title":"YouTube title: question or shock, max 50 chars","first_line":"first spoken line in conversational Hindi, the shock in under 3 seconds","known":8,"score":8,"why":"why Indian viewers will click (one short line)","source":"where the fact comes from (book, scripture, study, news site)"}]}`;
   let r=null, grounded=false, src=[];
   try{ const j=await geminiAuto("text",{contents:[{parts:[{text:ask}]}],tools:[{google_search:{}}],generationConfig:{temperature:0.9}});
     r=parseJSON(parts(j).map(p=>p.text||"").join("")); grounded=true;
@@ -644,10 +648,11 @@ Return ONLY JSON: {"ideas":[{"topic":"short English topic for the video","hook":
   let viaClaude=false;
   try{ if(!r||!(r.ideas||[]).length){ try{ r=await askJSON(ask,"smart",1); }
       catch(ge){ if(!$("claudeKey").value.trim()) throw ge; log("💡 Gemini not available ("+String(ge.message).slice(0,60)+") → finding ideas with Claude"); box.innerHTML=`<p class="muted">✨ Gemini is out — finding ideas with Claude…</p>`; r=await claudeJSON(ask); viaClaude=true; } }
-    window._ideas=r.ideas||[];
-    box.innerHTML=`<p class="muted">${grounded?`🔎 Researched on Google${src.length?` (${[...new Set(src)].slice(0,4).map(esc).join(", ")}…)`:""}`:viaClaude?"✨ From Claude's knowledge (Gemini credit is out)":"🧠 From Gemini's knowledge"} — tap one to use it:</p>`+window._ideas.map((x,i)=>`<div class="scene" onclick="useIdea(${i})"><b>➕ ${esc(x.topic)}</b><div class="hi" style="font-size:14px">😮 ${esc(x.hook||"")}</div><div class="muted">${esc(x.why||"")}${x.source?` · 📚 ${esc(x.source)}`:""}</div></div>`).join("")+`<button class="small sec" onclick="ideas()">🔄 More ideas</button>`;
+    { const all=(r.ideas||[]).filter(x=>x&&x.topic), ok=all.filter(x=>(+x.known||0)>=7&&(+x.score||0)>=7);
+      window._ideas=(ok.length>=4?ok:all).sort((a,b)=>((+b.score||0)+(+b.known||0))-((+a.score||0)+(+a.known||0))).slice(0,10); }
+    box.innerHTML=`<p class="muted">${grounded?`🔎 Researched on Google${src.length?` (${[...new Set(src)].slice(0,4).map(esc).join(", ")}…)`:""}`:viaClaude?"✨ From Claude's knowledge (Gemini credit is out)":"🧠 From Gemini's knowledge"} — tap one to use it:</p>`+window._ideas.map((x,i)=>`<div class="scene" onclick="useIdea(${i})"><b>➕ ${esc(x.title||x.topic)}</b>${x.score?` <span class="muted">🔥 ${esc(x.score)}/10</span>`:""}<div class="hi" style="font-size:14px">😮 ${esc(x.hook||"")}</div><div class="muted">${esc(x.why||"")}${x.source?` · 📚 ${esc(x.source)}`:""}</div></div>`).join("")+`<button class="small sec" onclick="ideas()">🔄 More ideas</button>`;
   }catch(e){ box.innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
-function useIdea(i){ const x=window._ideas[i]; if(!x) return; $("topic").value=x.hook?`${x.topic} — ${x.hook}`:x.topic; saveSettings(); $("ideaBox").innerHTML=`<div class="info">✅ Topic set. The surprising fact is included so the research and script build the video around it. Tap 🚀 when ready.</div>`; window.scrollTo({top:0,behavior:"smooth"}); }
+function useIdea(i){ const x=window._ideas[i]; if(!x) return; $("topic").value=x.hook?`${x.topic} — ${x.hook}`:x.topic; try{ localStorage.setItem("ideaPick",JSON.stringify({topic:$("topic").value,title:x.title||"",first:x.first_line||""})); }catch(e){} saveSettings(); $("ideaBox").innerHTML=`<div class="info">✅ Topic set. The surprising fact is included so the research and script build the video around it. Tap 🚀 when ready.</div>`; window.scrollTo({top:0,behavior:"smooth"}); }
 
 /* =====================================================================
    STEP 1 — SCRIPT
@@ -738,7 +743,7 @@ const HINDI_RULES=`- "hi" = the Hindi voiceover: modern, everyday spoken Hindi (
 - A narrator talks to the viewer ("आप", "सोचिए"). There is NO on-screen host and NO character who presents the video.
 - Use ONLY facts from the research notes or that you are certain of. Never invent numbers, names or quotes. Say "माना जाता है" for uncertain things.`;
 const CRAFT=`WHAT MAKES IT HIGHLY INTERESTING (follow all):
-- Hook in the first 2 scenes: the single most surprising fact, a bold question, or a dramatic moment — no greetings, no "आज हम बात करेंगे".
+- Hook in the FIRST LINE: state the single most shocking fact or question within 3 seconds — no greetings, no intro, no "आज हम बात करेंगे", no "क्या आप जानते हैं" filler.
 - Open loops: raise a question early and pay it off later ("लेकिन असली राज़ अभी बाकी है…"). Keep 2–3 loops running.
 - Every scene must teach something specific (a number, name, date, cause or effect) — no filler, no repetition, no vague praise.
 - Explain hard ideas with simple Indian everyday comparisons (cricket ground, Mumbai local, chai, rupees).
@@ -754,7 +759,7 @@ async function writeScript(){
 ${styleBrief()}
 ${CRAFT}
 ${notesFor()}
-Plan the most gripping, informative version. Pick the best angle, write 3 possible hooks and choose the strongest, list the open loops, and split the video into ${nParts} part(s).
+${P.ideaTitle?`Use EXACTLY this YouTube title: "${P.ideaTitle}".\n`:""}${P.ideaFirst?`The video MUST open with this line (you may polish it slightly): "${P.ideaFirst}"\n`:""}Plan the most gripping, informative version. Pick the best angle, write 3 possible hooks and choose the strongest, list the open loops, and split the video into ${nParts} part(s).
 Return ONLY JSON: {"title":"catchy English YouTube title, max 70 chars, that clearly names the topic (${P.topic})","description":"English YouTube description about ${P.topic}: 3 short paragraphs + 5 hashtags","tags":["12-15 English tags"],"screen_title":"the MAIN name of ${P.topic} like a movie title, 1-4 words, using the topic's own words (e.g. \"The Stoneman\", \"Taj Mahal\", \"Chandrayaan 3\")","screen_sub":"VERY short English line (4-7 words) under the name: WHY this topic is interesting, e.g. \"363 people died for trees\"","visual_bible":"English: fixed looks for recurring places and objects (era, colours, materials)","cast":[{"id":"A","name":"short name","look":"EXACT fixed look in English, 20-30 words: gender, age, face, hair, skin tone, build, outfit with colours. Adults unless the story is about children"}],"angle":"one line","hook":"the chosen hook idea","loops":["question raised → where it is answered"],"parts":[{"scenes":${per},"covers":"what this part explains, which facts and stories it uses, and how it ends"}]}`);
   const parts_=(plan.parts&&plan.parts.length?plan.parts:[{scenes:n,covers:"the whole video"}]); let scenes=[];
   for(const [k,pt] of parts_.entries()){
@@ -766,7 +771,7 @@ ${styleBrief()}
 Angle: ${plan.angle||""}. Hook: ${plan.hook||""}. Open loops: ${(plan.loops||[]).join(" | ")}
 Full plan: ${parts_.map((p,i)=>`Part ${i+1}: ${p.covers}`).join(" || ")}
 THIS PART: ${pt.covers}
-${k?`It continues directly after: "${scenes.slice(-3).map(s=>s.hi).join(" ")}" — no new hook or greeting.`:"Start with the hook."}${k<parts_.length-1?" Don't end the video yet; finish on a curiosity line that pulls into the next part.":""}
+${k?`It continues directly after: "${scenes.slice(-3).map(s=>s.hi).join(" ")}" — no new hook or greeting.`:(P.ideaFirst?`Start with this exact opening line (it may be polished slightly, must stay in the first scene): "${P.ideaFirst}"`:"Start with the hook.")}${k<parts_.length-1?" Don't end the video yet; finish on a curiosity line that pulls into the next part.":""}
 RULES:
 ${HINDI_RULES}
 - Each scene = 1–3 sentences, 22–30 Hindi words (~${SCENE_SECS} s spoken), easy to show with pictures.
@@ -788,7 +793,7 @@ SCENES: ${JSON.stringify(chunk)}
 Return ONLY JSON: {"fix":[{"i":3,"score":6,"hi":"rewritten Hindi","en":"English translation","on":"2-5 word English on-screen text","at":"Hindi word where it appears"}]}`);
       let nfix=0; (ed.fix||[]).forEach(f=>{ const s=scenes[+f.i-1]; if(s&&f.hi&&String(f.hi).trim().length>10){ s.hi=String(f.hi).trim(); if(f.en) s.en=f.en; if(f.on) s.on=f.on; if(f.at) s.at=f.at; if(f.k) s.k=f.k; nfix++; } });
       log(`🧐 Editor improved ${nfix} scenes`); }catch(e){ log("🧐 Editor skipped: "+e.message); } }
-  P.meta={title:cleanText(plan.title||P.topic),description:cleanText(plan.description||"")+sourceLines(),tags:plan.tags||[],screen_title:plan.screen_title||P.topic,screen_sub:plan.screen_sub||"",bible:plan.visual_bible||"",cast:(plan.cast||[]).filter(c=>c&&c.id&&c.look).slice(0,4)};
+  P.meta={title:cleanText(P.ideaTitle||plan.title||P.topic),description:cleanText(plan.description||"")+sourceLines(),tags:plan.tags||[],screen_title:plan.screen_title||P.topic,screen_sub:plan.screen_sub||"",bible:plan.visual_bible||"",cast:(plan.cast||[]).filter(c=>c&&c.id&&c.look).slice(0,4)};
   P.scenes=scenes.map(s=>({id:uid(),hi:String(s.hi).trim(),en:String(s.en||"").trim(),on:cleanText(s.on).split(/\s+/).slice(0,s.k==="quote"?9:6).join(" "),at:String(s.at||"").trim(),k:String(s.k||"").toLowerCase(),mood:String(s.mood||"calm").toLowerCase(),beats:[]}));
   log(`✍️ Script: ${P.scenes.length} scenes — "${P.meta.title}"`);
   await saveProj();
@@ -1339,7 +1344,7 @@ async function go(){
   const vsrc=$("srcFile").files[0]||ytId($("srcLink").value);
   if(!P||!P.scenes||!P.scenes.length){ if(!topic&&!vsrc){ alert("Type a topic or add a video first (or tap 💡 for ideas)."); return; }
     if(!gemKeyNow()||!$("elKey").value.trim()){ alert("Add your Gemini and ElevenLabs keys in ⚙️ Settings first."); showTab("set"); return; }
-    if(!P||P.topic!==topic||(vsrc&&!P.research)) P={refs:REFS.map(r=>({...r})),topic,style:STYLE,mins:+$("mins").value,format:$("format").value,pe:PE,scenes:[]}; }
+    if(!P||P.topic!==topic||(vsrc&&!P.research)) P={refs:REFS.map(r=>({...r})),topic,style:STYLE,mins:+$("mins").value,format:$("format").value,pe:PE,scenes:[]}; try{ const ip=JSON.parse(localStorage.getItem("ideaPick")||"{}"); if(ip.topic===topic){ P.ideaTitle=ip.title; P.ideaFirst=ip.first; } }catch(e){} }
   else if(P.style!==STYLE){ if(!confirm(`This video was started in "${(allStyles()[P.style]||{}).n}". Continue in that style? (Cancel = keep going in the new style "${ST().n}" for the remaining pictures.)`)) P.style=STYLE; else { STYLE=P.style; drawStyleGrid(); } }
   STYLE=P.style||STYLE;
   BUSY=true; STOP=false; P.rendered=false; drawSteps(); keepAlive(true);
