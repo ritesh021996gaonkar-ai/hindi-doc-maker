@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.33</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.34</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -93,7 +93,7 @@ details summary{cursor:pointer;font-weight:700}
   <div><label>Shape</label><select id="format"><option value="16:9">16:9 YouTube</option><option value="9:16">9:16 Shorts</option></select></div>
  </div>
  <label>New picture every</label>
- <div class="seg" id="peSeg"><button data-v="1" class="on">1 sec</button><button data-v="2">2 sec</button><button data-v="3">3 sec</button></div>
+ <div class="seg" id="peSeg"><button data-v="0" class="on">📖 Story</button><button data-v="1">1 sec</button><button data-v="2">2 sec</button><button data-v="3">3 sec</button></div>
  <p class="muted" id="estimate"></p>
 
  <label>Text on the video</label>
@@ -462,7 +462,8 @@ function load(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
 function getV(id){ const e=$(id); return e.type==="checkbox"?(e.checked?"1":"0"):e.value; }
 function setV(id,v){ const e=$(id); if(!e||v==null) return; if(e.type==="checkbox") e.checked=v==="1"; else { if(e.tagName==="SELECT"&&![...e.options].some(o=>o.value===v)) e.add(new Option(v,v)); e.value=v; } }
 function saveSettings(){ SET_IDS.forEach(id=>store("hdm7_"+id,getV(id))); store("hdm7_pe",String(PE)); estimate(); }
-let PE=+(load("hdm7_pe")||1), SPD=+(load("hdm7_spd")||1);
+if(!load("hdm7_pe_story")){ store("hdm7_pe_story","1"); store("hdm7_pe","0"); }   /* v7.34: pictures follow the story by default */
+let PE=+(load("hdm7_pe")??0), SPD=+(load("hdm7_spd")||1);
 (function initSettings(){
   const MIG={ghToken:"ghToken",ghRepo:"ghRepo",claudeKey:"claudeKey",gemKey:"key",elKey:"elKey",pronDict:"pronDict",cfAcct:"cfAcct",cfToken:"cfToken",channel:"channel"};
   for(const [n,o] of Object.entries(MIG)) if(load("hdm7_"+n)==null&&load("hdm2_"+o)) store("hdm7_"+n,load("hdm2_"+o));
@@ -489,7 +490,7 @@ function drawStyleList(){ const A=allStyles();
    <button class="small" onclick="pickStyle('${k}');showTab('make')">✅ Use</button>${CUSTOM[k]?`<button class="small sec" onclick="delStyle('${k}')">🗑️ Delete</button>`:""}</div>`).join(""); }
 function delStyle(k){ if(!confirm("Delete this learned style?")) return; for(let i=0;i<(CUSTOM[k].refs||0);i++) DB.del(`ref_${k}_${i}`); delete CUSTOM[k]; store("hdm7_custom",JSON.stringify(CUSTOM)); if(STYLE===k) pickStyle("stickman"); drawStyleList(); drawStyleGrid(); }
 drawStyleGrid();
-function estimate(){ const m=+$("mins").value, n=Math.round(m*60/PE);
+function estimate(){ const m=+$("mins").value, n=Math.round(m*60/(PE||4));
   const fast=!!$("polKey").value.trim(), cf=!!$("cfAcct").value.trim(), segK=!!$("segKey").value.trim(), falF=(segK||!!$("falKey").value.trim())&&$("falMode").value==="first";
   const mins=Math.round(n*(falF?0.5:fast?2.5:cf?8:15.5)/60);
   if(falF){ $("estimate").innerHTML=`≈ <b>${n} pictures</b> · ${segK?"Segmind":"fal.ai"} ≈ <b>₹${Math.round(n*(segK?SEG_INR:FAL_INR))}</b> (limit ₹${$("falMax").value}) · about ${Math.max(1,mins)} min to make them.`; return; }
@@ -906,7 +907,17 @@ function wordTimes(s){
    ask Gemini what to show + how the camera should move for each beat.
    ===================================================================== */
 const MOTIONS=["push_in","pull_out","pan_left","pan_right","tilt_up","tilt_down","punch","shake","drift","orbit"];
-function splitBeats(s){ const ws=wordTimes(s), d=s.dur||6, n=Math.max(1,Math.round(d/P.pe)), out=[];
+/* v7.34 "Story" mode: one picture per sentence/phrase, so pictures change when the story moves on (about 3-6 s each) */
+function splitStory(s){ const ws=wordTimes(s), d=s.dur||6;
+  if(!ws.length) return [{t0:0,t1:d,text:s.hi}];
+  const MIN=2, MAX=6.5, cut=[0];
+  const endOf=j=>j+1<ws.length?ws[j+1].a:d;
+  for(let j=0;j<ws.length-1;j++){ const st=ws[cut[cut.length-1]].a, len=endOf(j)-(cut.length>1?st:0), w=String(ws[j].w);
+    const full=/[।|.!?]["'”’)]*$/.test(w), part=/[,;:—–-]["'”’)]*$/.test(w)||/^(लेकिन|पर|मगर|और|फिर|तभी|क्योंकि|इसलिए|जब|तो)$/.test(String(ws[j+1].w));
+    if((full&&len>=MIN)||(part&&len>=3.5)||len>=MAX) cut.push(j+1); }
+  if(cut.length>1&&d-ws[cut[cut.length-1]].a<1.8) cut.pop();   /* don't leave a tiny last picture */
+  return cut.map((c,k)=>{ const e=k+1<cut.length?cut[k+1]:ws.length; return {t0:k?ws[c].a:0,t1:k+1<cut.length?ws[cut[k+1]].a:d,text:ws.slice(c,e).map(w=>w.w).join(" ")}; }); }
+function splitBeats(s){ if(!P.pe) return splitStory(s); const ws=wordTimes(s), d=s.dur||6, n=Math.max(1,Math.round(d/P.pe)), out=[];
   if(!ws.length) return [{t0:0,t1:d,text:s.hi}];
   let cut=[0];
   for(let k=1;k<n;k++){ const tgt=d*k/n; let best=-1, bd=1e9; ws.forEach((w,j)=>{ const dd=Math.abs(w.a-tgt); if(dd<bd&&j>cut[cut.length-1]){ bd=dd; best=j; } }); if(best>0) cut.push(best); }
@@ -949,7 +960,7 @@ RECURRING CHARACTERS (the same person must look identical in every picture): ${J
 REFERENCE PICTURES from the creator (use them whenever the words talk about them, call them by name in "p"): ${JSON.stringify(projRefs().map(r=>({id:r.id,name:r.name,kind:r.kind,look:r.look})))}
 In "refs" list the reference ids visible in that picture ([] if none).
 In "who" list the ids of the characters visible in that picture ([] if none). Never change a character's age, gender, hair or clothes. Do not add new main characters.
-For every beat (about ${P.pe} second of voiceover), describe ONE picture that shows exactly what that beat is saying, so a viewer understands it even with the sound off.
+For every beat (${P.pe?`about ${P.pe} second`:"one sentence or phrase"} of voiceover), describe ONE picture that shows exactly what that beat is saying, so a viewer understands it even with the sound off.
 MAKE EVERY PICTURE INSTANTLY RELATABLE to an ordinary Indian viewer:
 - Show the LITERAL, CONCRETE thing the words talk about — the actual monument, object, animal, food, machine, place, person or event. Only if the words are purely abstract, show a familiar everyday Indian situation that demonstrates the idea (a family at home, a crowded market, a farmer in a field, students in a classroom, a Mumbai local train, a chai stall).
 - If the words name a specific place, monument, person, object or event, NAME it in the description with its key visual features and location (e.g. "Konark Sun Temple in Odisha, giant stone chariot temple with 24 carved stone wheels and horses").
@@ -1355,7 +1366,7 @@ async function go(){
   const vsrc=$("srcFile").files[0]||ytId($("srcLink").value);
   if(!P||!P.scenes||!P.scenes.length){ if(!topic&&!vsrc){ alert("Type a topic or add a video first (or tap 💡 for ideas)."); return; }
     if(!gemKeyNow()||!$("elKey").value.trim()){ alert("Add your Gemini and ElevenLabs keys in ⚙️ Settings first."); showTab("set"); return; }
-    if(!P||P.topic!==topic||(vsrc&&!P.research)) P={refs:REFS.map(r=>({...r})),topic,style:STYLE,mins:+$("mins").value,format:$("format").value,pe:($("format").value==="9:16"&&+$("mins").value<=1?1:PE),scenes:[]}; try{ const ip=JSON.parse(localStorage.getItem("ideaPick")||"{}"); if(ip.topic===topic){ P.ideaTitle=ip.title; P.ideaFirst=ip.first; } }catch(e){} }
+    if(!P||P.topic!==topic||(vsrc&&!P.research)) P={refs:REFS.map(r=>({...r})),topic,style:STYLE,mins:+$("mins").value,format:$("format").value,pe:(PE&&$("format").value==="9:16"&&+$("mins").value<=1?1:PE),scenes:[]}; try{ const ip=JSON.parse(localStorage.getItem("ideaPick")||"{}"); if(ip.topic===topic){ P.ideaTitle=ip.title; P.ideaFirst=ip.first; } }catch(e){} }
   else if(P.style!==STYLE){ if(!confirm(`This video was started in "${(allStyles()[P.style]||{}).n}". Continue in that style? (Cancel = keep going in the new style "${ST().n}" for the remaining pictures.)`)) P.style=STYLE; else { STYLE=P.style; drawStyleGrid(); } }
   STYLE=P.style||STYLE;
   BUSY=true; STOP=false; P.rendered=false; drawSteps(); keepAlive(true);
