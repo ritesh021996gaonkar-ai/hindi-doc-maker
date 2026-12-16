@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.34</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.35</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -1385,7 +1385,7 @@ async function go(){
     if(+$("clipN").value>0&&!P.clipsDone){ RUNNING="clips"; drawSteps();
       try{ await ($("kgRes").value==="fal"?falClips():kaggleClips()); }catch(e){ if(String(e.message)==="paused") throw e; log("⚠️ Moving clips skipped: "+e.message+" — making the video with pictures (gestures still work)."); P.clipJob=null; }
       if(STOP) throw new Error("paused"); }
-    RUNNING="render"; drawSteps(); keepAlive(false); await renderVideo();
+    RUNNING="render"; drawSteps(); await renderVideo();   /* v7.35: background mode stays on while building the video */
     P.rendered=true; await saveProj(); RUNNING=""; status("✅ Done! Save or share your video below."); setBar(1);
   }catch(e){
     if(String(e.message)==="paused"){ status("⏸️ Paused — tap ▶️ Continue any time. Nothing is lost."); RUNNING=""; }

@@ -31,10 +31,14 @@ jobs:
       - name: Keep screen on + keep working when minimized (notification service)
         run: |
           d=$(dirname "$(find android/app/src/main/java -name MainActivity.java | head -1)")
-          cp native/MainActivity.java native/KeepAliveService.java native/KeepAlivePlugin.java "$d/"
+          cp native/MainActivity.java native/KeepAliveService.java native/KeepAlivePlugin.java native/KeepVisibleWebView.java "$d/"
+          mkdir -p android/app/src/main/res/layout
+          for L in capacitor_bridge_layout_main bridge_layout_main; do
+            printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">' '    <in.gaonkar.hindidocmaker.KeepVisibleWebView android:id="@+id/webview" android:layout_width="match_parent" android:layout_height="match_parent" />' '</androidx.coordinatorlayout.widget.CoordinatorLayout>' > android/app/src/main/res/layout/$L.xml
+          done
           m=android/app/src/main/AndroidManifest.xml
           grep -q KeepAliveService $m || sed -i 's#</application>#    <service android:name=".KeepAliveService" android:exported="false" android:foregroundServiceType="dataSync" />\n    </application>#' $m
-          grep -q FOREGROUND_SERVICE_DATA_SYNC $m || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n</manifest>#' $m
+          grep -q FOREGROUND_SERVICE_DATA_SYNC $m || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n</manifest>#' $m
           grep -n "Service\|permission" $m
 
       - name: Storage permission for older Android (10 and below)

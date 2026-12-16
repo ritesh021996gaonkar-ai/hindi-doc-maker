@@ -28,6 +28,15 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onStop() {
+        super.onStop();
+        // while a video is being made, keep the page running at full speed in the background
+        if (KeepAliveService.running) {
+            try { getBridge().getWebView().onResume(); getBridge().getWebView().resumeTimers(); } catch (Exception ignored) { }
+        }
+    }
+
+    @Override
     public void onDestroy() {
         try { stopService(new Intent(this, KeepAliveService.class)); } catch (Exception ignored) { }
         super.onDestroy();

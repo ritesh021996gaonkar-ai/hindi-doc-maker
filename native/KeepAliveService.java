@@ -33,7 +33,7 @@ public class KeepAliveService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
         Notification n = b.setContentTitle("🎬 Making your video…")
-                .setContentText("Keeps working when minimized. Final rendering needs the app open — tap to return.")
+                .setContentText("Keeps working while you use other apps. Tap to open.")
                 .setSmallIcon(android.R.drawable.stat_sys_upload)
                 .setContentIntent(pi)
                 .setOngoing(true)
