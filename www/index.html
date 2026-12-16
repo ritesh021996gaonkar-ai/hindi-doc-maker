@@ -63,7 +63,7 @@ details summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.35</span></header>
+<header><h1>🎬 Hindi Doc Maker</h1><span class="muted">v7.36</span></header>
 <main>
 
 <!-- ======================= MAKE ======================= -->
@@ -538,6 +538,8 @@ async function restore(){
   }
   if(P.meta){ P.meta.description=cleanText(P.meta.description).replace(/\n?• [^\n]*(grounding-api-redirect|vertexaisearch)[^\n]*/g,""); }
   log(`Restored project "${P.topic}" (${P.scenes.length} scenes).`); drawAll();
+  /* v7.36: if the phone closed the app while it was working, carry on automatically */
+  if(load("hdm7_running")==="1"&&!P.rendered){ log("♻️ The phone closed the app in the background — continuing automatically…"); status("♻️ Continuing where it stopped…"); setTimeout(()=>{ if(!BUSY) go(); },2000); }
 }
 async function newProject(){ if(BUSY) return alert("Tap ⏸️ Pause first."); if(P&&!confirm("Delete the current video project and start fresh? (Your reference pictures and styles stay.)")) return; await clearProject(); P=null; $("outBox").innerHTML=""; $("ytBox").innerHTML=""; drawAll(); status(""); setBar(0); }
 function stopNow(){ if(BUSY){ STOP=true; status("⏸️ Pausing after the current item… tap 🚀 to continue later."); } }
@@ -1369,7 +1371,7 @@ async function go(){
     if(!P||P.topic!==topic||(vsrc&&!P.research)) P={refs:REFS.map(r=>({...r})),topic,style:STYLE,mins:+$("mins").value,format:$("format").value,pe:(PE&&$("format").value==="9:16"&&+$("mins").value<=1?1:PE),scenes:[]}; try{ const ip=JSON.parse(localStorage.getItem("ideaPick")||"{}"); if(ip.topic===topic){ P.ideaTitle=ip.title; P.ideaFirst=ip.first; } }catch(e){} }
   else if(P.style!==STYLE){ if(!confirm(`This video was started in "${(allStyles()[P.style]||{}).n}". Continue in that style? (Cancel = keep going in the new style "${ST().n}" for the remaining pictures.)`)) P.style=STYLE; else { STYLE=P.style; drawStyleGrid(); } }
   STYLE=P.style||STYLE;
-  BUSY=true; STOP=false; P.rendered=false; drawSteps(); keepAlive(true);
+  BUSY=true; STOP=false; P.rendered=false; drawSteps(); keepAlive(true); store("hdm7_running","1");
   let wake=null; try{ wake=await navigator.wakeLock.request("screen"); }catch(e){}
   try{
     if(!P.research){ RUNNING="research"; drawSteps(); await research(); drawSteps(); }
@@ -1389,9 +1391,9 @@ async function go(){
     P.rendered=true; await saveProj(); RUNNING=""; status("✅ Done! Save or share your video below."); setBar(1);
   }catch(e){
     if(String(e.message)==="paused"){ status("⏸️ Paused — tap ▶️ Continue any time. Nothing is lost."); RUNNING=""; }
-    else { log("❌ "+e.message); status("❌ "+e.message); BUSY=false; drawSteps(true); RUNNING=""; keepAlive(false); try{ wake&&wake.release(); }catch(x){} drawScenes(); return; }
+    else { log("❌ "+e.message); status("❌ "+e.message); BUSY=false; store("hdm7_running","0"); drawSteps(true); RUNNING=""; keepAlive(false); try{ wake&&wake.release(); }catch(x){} drawScenes(); return; }
   }
-  BUSY=false; keepAlive(false); try{ wake&&wake.release(); }catch(x){} drawAll(); }
+  BUSY=false; store("hdm7_running","0"); keepAlive(false); try{ wake&&wake.release(); }catch(x){} drawAll(); }
 
 /* ---------- scenes list ---------- */
 function drawScenes(){ if(!P||!P.scenes||!P.scenes.length){ $("scCard").style.display="none"; return; }
@@ -1419,6 +1421,7 @@ function copyText(t){ (navigator.clipboard?navigator.clipboard.writeText(t):Prom
 
 /* ---------- background (keeps working when minimized) ---------- */
 const KA=()=>NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.KeepAlive;
+document.addEventListener("visibilitychange",async()=>{ if(!BUSY) return; const K=KA(); let st=""; try{ if(K){ const x=await K.status(); st=x.running?" (background mode on)":` (⚠️ background mode OFF${x.error?": "+x.error:""})`; } }catch(e){} log(document.hidden?"📱 App minimised — still working"+st:"📱 Back in the app"+st); });
 async function keepAlive(on){ const K=KA(); if(!K) return; try{ await K.busy({on}); }catch(e){ log("Background mode: "+(e.message||e)); } }
 
 /* =====================================================================
